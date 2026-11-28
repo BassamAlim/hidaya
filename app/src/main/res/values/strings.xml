@@ -156,7 +156,6 @@
     <string name="date_converter_subtitle">تحويل بين التقويم الهجري والميلادي</string>
     <string name="select_date">اختر التاريخ</string>
     <string name="no_date_placeholder">--</string>
-    <string name="interpretation">التفسير</string>
     <string name="reference">المرجع</string>
     <string name="choose_books">اختر الكتب</string>
     <string name="selected_books">الكتب المشمولة</string>
