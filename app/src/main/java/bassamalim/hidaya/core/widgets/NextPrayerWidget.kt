@@ -3,6 +3,9 @@ package bassamalim.hidaya.core.widgets
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -40,6 +43,7 @@ import java.time.Duration
 import java.time.ZonedDateTime
 import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
@@ -64,21 +68,36 @@ class NextPrayerWidget(
 ) : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val context = context.withAppLocale()  // app language, not the device's (pre-API 33)
-
-        val theme = appSettingsRepository.getTheme().first()
-        val data = withContext(dispatcher) {
-            getNextPrayerData(context)
-        }
-        // The next whole minute, so the countdown and the 30-minute switch land on time
-        val now = System.currentTimeMillis()
-        NextPrayerWidgetReceiver.scheduleUpdateAt(context, (now / 60_000 + 1) * 60_000)
+        val seenRefresh = widgetRefreshes.value
+        val initial = loadSnapshot(context)
+        NextPrayerWidgetReceiver.scheduleNextMinute(context)
 
         provideContent {
-            GlanceTheme(colors = widgetColors(theme)) {
-                WidgetContent(data, context)
+            var snapshot by rememberSnapshot(initial, seenRefresh) { loadSnapshot(context) }
+            // provideGlance only runs when a session starts; an update that arrives while the
+            // session is alive (~45s) doesn't rerun it. So a tick due inside the session is
+            // handled here: redraw at the minute and arm the next one.
+            LaunchedEffect(Unit) {
+                while (true) {
+                    delay(60_000 - System.currentTimeMillis() % 60_000)
+                    snapshot = loadSnapshot(context)
+                    NextPrayerWidgetReceiver.scheduleNextMinute(context)
+                }
+            }
+
+            GlanceTheme(colors = widgetColors(snapshot.theme)) {
+                WidgetContent(snapshot.data, snapshot.context)
             }
         }
+    }
+
+    private suspend fun loadSnapshot(context: Context): WidgetSnapshot<NextPrayerData?> {
+        val localized = context.withAppLocale()  // app language, not the device's (pre-API 33)
+        return WidgetSnapshot(
+            theme = appSettingsRepository.getTheme().first(),
+            context = localized,
+            data = withContext(dispatcher) { getNextPrayerData(localized) }
+        )
     }
 
     @Composable

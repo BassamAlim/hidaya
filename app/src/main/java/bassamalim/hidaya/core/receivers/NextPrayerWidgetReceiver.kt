@@ -39,11 +39,14 @@ class NextPrayerWidgetReceiver : GlanceAppWidgetReceiver() {
         when (intent.action) {
             // A clock or time zone change makes the scheduled tick and the shown times stale
             ACTION_UPDATE, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
+                // Armed here, not only in provideGlance: an update that lands in a live
+                // session doesn't rerun provideGlance, which used to end the chain
+                scheduleNextMinute(context)
                 // goAsync keeps the process from being frozen before the redraw finishes
                 val pendingResult = goAsync()
                 MainScope().launch {
                     try {
-                        glanceAppWidget.updateAll(context)  // which schedules the next tick
+                        glanceAppWidget.updateAll(context)
                     } finally {
                         pendingResult.finish()
                     }
@@ -61,11 +64,12 @@ class NextPrayerWidgetReceiver : GlanceAppWidgetReceiver() {
         const val ACTION_UPDATE = "bassamalim.hidaya.NEXT_PRAYER_WIDGET_UPDATE"
 
         /**
-         * Redraws the widget at [atMillis]; every redraw sets the next one, a minute later.
-         * RTC doesn't wake the phone: while the screen is off nothing runs, and the missed
-         * redraw is delivered when it turns on.
+         * Redraws the widget at the next whole minute, so the countdown and the 30-minute
+         * switch land on time; every tick sets the next one. RTC doesn't wake the phone: while
+         * the screen is off nothing runs, and the missed redraw is delivered when it turns on.
          */
-        fun scheduleUpdateAt(context: Context, atMillis: Long) {
+        fun scheduleNextMinute(context: Context) {
+            val atMillis = (System.currentTimeMillis() / 60_000 + 1) * 60_000
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             alarmManager.setExact(AlarmManager.RTC, atMillis, buildPendingIntent(context))
         }
