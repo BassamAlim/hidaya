@@ -29,6 +29,19 @@ class RemembrancePreferencesDataSource(
         }
     }
 
+    fun getRepetitions() = flow.map { it.repetitions to it.repetitionsEpochDay }
+    suspend fun updateRepetition(passageId: Int, count: Int, epochDay: Long) {
+        dataStore.updateData { preferences ->
+            val repetitions =
+                if (preferences.repetitionsEpochDay == epochDay) preferences.repetitions
+                else emptyMap()
+            preferences.copy(
+                repetitions = repetitions + (passageId to count),
+                repetitionsEpochDay = epochDay
+            )
+        }
+    }
+
     fun getTextSize() = flow.map { it.textSize }
     suspend fun updateTextSize(size: Float) {
         dataStore.updateData { preferences ->

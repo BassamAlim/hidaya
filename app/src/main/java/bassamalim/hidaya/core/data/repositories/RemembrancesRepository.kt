@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import javax.inject.Inject
 
 class RemembrancesRepository @Inject constructor(
@@ -77,6 +78,19 @@ class RemembrancesRepository @Inject constructor(
 
     suspend fun getRemembrancePassages(remembranceId: Int) = withContext(dispatcher) {
         remembrancePassagesDao.getRemembrancePassages(remembranceId)
+    }
+
+    /** Today's counted repetitions by passage id; earlier days' counts are dropped */
+    suspend fun getTodayRepetitions(): Map<Int, Int> {
+        val (repetitions, epochDay) = remembrancePreferencesDataSource.getRepetitions().first()
+        return if (epochDay == LocalDate.now().toEpochDay()) repetitions else emptyMap()
+    }
+
+    fun setRepetition(passageId: Int, count: Int) {
+        val epochDay = LocalDate.now().toEpochDay()
+        scope.launch {
+            remembrancePreferencesDataSource.updateRepetition(passageId, count, epochDay)
+        }
     }
 
     fun getTextSize() = remembrancePreferencesDataSource.getTextSize()

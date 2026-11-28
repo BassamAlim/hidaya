@@ -58,6 +58,16 @@ class AppStateRepository @Inject constructor(
         }
     }
 
+    fun getMisbahaCount() = appStatePreferencesDataSource.getMisbahaCount()
+
+    fun getMisbahaTarget() = appStatePreferencesDataSource.getMisbahaTarget()
+
+    fun setMisbaha(count: Int, target: Int?) {
+        scope.launch {
+            appStatePreferencesDataSource.updateMisbaha(count, target)
+        }
+    }
+
     fun getLastDbVersion() = appStatePreferencesDataSource.getLastDBVersion()
 
     suspend fun setLastDbVersion(version: Int) {

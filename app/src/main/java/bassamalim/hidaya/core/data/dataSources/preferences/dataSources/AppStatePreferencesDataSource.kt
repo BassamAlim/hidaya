@@ -35,6 +35,14 @@ class AppStatePreferencesDataSource(
         }
     }
 
+    fun getMisbahaCount() = flow.map { it.misbahaCount }
+    fun getMisbahaTarget() = flow.map { it.misbahaTarget }
+    suspend fun updateMisbaha(count: Int, target: Int?) {
+        dataStore.updateData { preferences ->
+            preferences.copy(misbahaCount = count, misbahaTarget = target)
+        }
+    }
+
     fun getLastDBVersion() = flow.map { it.lastDBVersion }
     suspend fun updateLastDBVersion(version: Int) {
         dataStore.updateData { preferences ->
