@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bassamalim.hidaya.R
+import bassamalim.hidaya.core.enums.QuranViewType
 import bassamalim.hidaya.core.Globals
 import bassamalim.hidaya.core.enums.PlaybackStatus
 import bassamalim.hidaya.core.ui.components.LoadingScreen
@@ -149,11 +150,14 @@ fun QuranReaderScreen(viewModel: QuranReaderViewModel) {
                     .fillMaxSize()
                     .safeDrawingPadding()
             ) {
-            TopBar(
-                suraName = state.suraName,
-                pageNumText = state.pageNum,
-                juzNumText = state.juzNum
-            )
+            // The printed page carries its own sura, juz and page number
+            if (state.viewType != QuranViewType.PRINTED) {
+                TopBar(
+                    suraName = state.suraName,
+                    pageNumText = state.pageNum,
+                    juzNumText = state.juzNum
+                )
+            }
 
             Box(
                 modifier = Modifier
@@ -162,7 +166,8 @@ fun QuranReaderScreen(viewModel: QuranReaderViewModel) {
             ) {
                 PageContent(
                     viewType = state.viewType,
-                    fillPage = state.fillPage,
+                    getPrintedPageFont = viewModel::getPrintedPageFont,
+                    getPageHeader = viewModel.pageBuilder::getPageHeader,
                     selectedVerse = state.selectedVerse,
                     trackedVerseId = state.trackedVerseId,
                     textSize = state.textSize.toInt(),

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bassamalim.hidaya.R
+import bassamalim.hidaya.core.data.repositories.QuranFontsRepository
 import bassamalim.hidaya.core.enums.VerseRepeatMode
 import bassamalim.hidaya.core.ui.components.FullScreenDialog
 import bassamalim.hidaya.core.ui.components.HorizontalRadioGroup
@@ -28,6 +30,7 @@ import bassamalim.hidaya.core.ui.components.MyHorizontalDivider
 import bassamalim.hidaya.core.ui.components.MyRow
 import bassamalim.hidaya.core.ui.components.MySquareButton
 import bassamalim.hidaya.core.ui.components.MyText
+import bassamalim.hidaya.core.ui.components.MyTextButton
 import bassamalim.hidaya.core.enums.QuranViewType
 import bassamalim.hidaya.features.settings.CategoryTitle
 import bassamalim.hidaya.features.settings.MenuSetting
@@ -62,28 +65,35 @@ fun QuranSettingsDialog(viewModel: QuranSettingsViewModel) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                HorizontalRadioGroup(
-                    selection = state.viewType,
-                    items = QuranViewType.entries,
-                    entries = stringArrayResource(R.array.quran_view_type_entries),
-                    onSelect = viewModel::onViewTypeChange
+                // Two per row, so the names have room
+                val viewTypes = QuranViewType.entries
+                val viewTypeNames = stringArrayResource(R.array.quran_view_type_entries)
+                for (row in viewTypes.indices.chunked(2)) {
+                    HorizontalRadioGroup(
+                        selection = state.viewType,
+                        items = row.map { viewTypes[it] },
+                        entries = row.map { viewTypeNames[it] }.toTypedArray(),
+                        onSelect = viewModel::onViewTypeChange
+                    )
+                }
+
+                MyText(
+                    text = stringArrayResource(R.array.quran_view_type_descriptions)[
+                        state.viewType.ordinal
+                    ],
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    MyCheckbox(
-                        isChecked = state.fillPage,
-                        onCheckedChange = viewModel::onFillPageChange,
-                        isEnabled = state.isFillPageEnabled
-                    )
-
-                    MyText(
-                        text = stringResource(R.string.fill_page),
-                        color = MaterialTheme.colorScheme.onSurface
+                if (state.viewType == QuranViewType.PRINTED) {
+                    PrintedMushafDownload(
+                        downloadedPages = state.fontPagesDownloaded,
+                        isDownloading = state.isFontsDownloading,
+                        formatNumber = viewModel::formatSliderValue,
+                        onDownload = viewModel::onDownloadFontsClick,
+                        onCancel = viewModel::onCancelFontsDownloadClick,
+                        onDelete = viewModel::onDeleteFontsClick
                     )
                 }
 
@@ -92,7 +102,9 @@ fun QuranSettingsDialog(viewModel: QuranSettingsViewModel) {
                     title = stringResource(R.string.text_size_title),
                     valueRange = 20F..50F,
                     valueFormatter = viewModel::formatSliderValue,
-                    enabled = state.isTextSizeSliderEnabled,
+                    // The mushaf modes size their text to fit the page
+                    enabled = state.viewType == QuranViewType.LIST ||
+                            state.viewType == QuranViewType.PAGE,
                     onValueChange = viewModel::onTextSizeChange
                 )
 
@@ -219,6 +231,66 @@ private fun RepeatRadioGroup(
         }
 
 
+    }
+}
+
+@Composable
+private fun PrintedMushafDownload(
+    downloadedPages: Int,
+    isDownloading: Boolean,
+    formatNumber: (String) -> String,
+    onDownload: () -> Unit,
+    onCancel: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        when {
+            isDownloading -> {
+                MyText(
+                    text = stringResource(
+                        R.string.printed_mushaf_progress,
+                        formatNumber(downloadedPages.toString()),
+                        formatNumber(QuranFontsRepository.PAGES.toString())
+                    ),
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                LinearProgressIndicator(
+                    progress = { downloadedPages.toFloat() / QuranFontsRepository.PAGES },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp)
+                )
+
+                MyTextButton(text = stringResource(R.string.cancel), onClick = onCancel)
+            }
+            downloadedPages < QuranFontsRepository.PAGES -> {
+                MyTextButton(
+                    text = stringResource(R.string.printed_mushaf_download),
+                    onClick = onDownload
+                )
+            }
+            else -> {
+                MyTextButton(
+                    text = stringResource(R.string.delete),
+                    onClick = onDelete,
+                    textColor = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+
+        // The fonts are KFGQPC's, so credit them
+        MyText(
+            text = stringResource(R.string.printed_mushaf_credit),
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

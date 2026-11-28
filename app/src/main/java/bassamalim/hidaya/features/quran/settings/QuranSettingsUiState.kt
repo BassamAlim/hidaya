@@ -6,9 +6,8 @@ import bassamalim.hidaya.core.enums.QuranViewType
 data class QuranSettingsUiState(
     val isLoading: Boolean = true,
     val viewType: QuranViewType = QuranViewType.PAGE,
-    val fillPage: Boolean = false,
-    val isFillPageEnabled: Boolean = true,
-    val isTextSizeSliderEnabled: Boolean = true,
+    val fontPagesDownloaded: Int = 0,
+    val isFontsDownloading: Boolean = false,
     val textSize: Float = 20f,
     val keepScreenOn: Boolean = false,
     val reciterId: Int = 0,

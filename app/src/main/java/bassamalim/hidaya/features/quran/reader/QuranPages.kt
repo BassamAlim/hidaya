@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -59,7 +60,8 @@ import bassamalim.hidaya.core.ui.theme.uthmanic_hafs
 @Composable
 internal fun PageContent(
     viewType: QuranViewType,
-    fillPage: Boolean,
+    getPrintedPageFont: (Int) -> FontFamily?,
+    getPageHeader: (Int) -> Pair<Int, Int>?,
     selectedVerse: Verse?,
     trackedVerseId: Int,
     textSize: Int,
@@ -72,7 +74,7 @@ internal fun PageContent(
     onPageChange: (Int, Int) -> Unit,
     buildPage: (Int, Int?, Int, Color, Color, Color) -> List<Section>,
     buildListPage: (Int, Int?, Int, Color, Color, Color) -> List<Section>,
-    buildMushafPage: (Int, Int?, Int, Color, Color, Color) -> List<Section?>,
+    buildMushafPage: (Int, Boolean, Int?, Int, Color, Color, Color) -> List<Section?>,
     onSuraHeaderGloballyPositioned: (Int, Boolean, LayoutCoordinates) -> Unit,
     onVerseGloballyPositioned: (Int, Boolean, LayoutCoordinates) -> Unit,
     onVersePointerInput: (PointerInputScope, TextLayoutResult?, AnnotatedString) -> Unit,
@@ -108,20 +110,41 @@ internal fun PageContent(
             .verticalScroll(scrollState)
             .pointerInput(Unit) { detectTapGestures { onContentTap() } }
 
-        if (viewType == QuranViewType.PAGE && fillPage) {
-            val lines = remember(pageIdx, selectedVerseId, trackedVerseId, defaultColor, primaryColor, tertiaryColor) {
-                buildMushafPage(pageIdx + 1, selectedVerseId, trackedVerseId, defaultColor, primaryColor, tertiaryColor)
+        if (viewType == QuranViewType.MUSHAF || viewType == QuranViewType.PRINTED) {
+            // A page whose font isn't downloaded falls back to the Hafs text
+            // ponytail: loads the font file on the main thread, cached; move off it if swipes jank
+            val printedFont = remember(pageIdx, viewType) {
+                if (viewType == QuranViewType.PRINTED) getPrintedPageFont(pageIdx + 1) else null
+            }
+            val printed = printedFont != null
+            val lines = remember(pageIdx, printed, selectedVerseId, trackedVerseId, defaultColor, primaryColor, tertiaryColor) {
+                buildMushafPage(pageIdx + 1, printed, selectedVerseId, trackedVerseId, defaultColor, primaryColor, tertiaryColor)
             }
 
-            MushafPage(
-                lines = lines,
-                // The two opening pages are printed as short centered lines
-                justify = pageIdx >= 2,
-                isCurrentPage = isCurrentPage,
-                onVersePointerInput = onVersePointerInput,
-                onSuraHeaderGloballyPositioned = onSuraHeaderGloballyPositioned,
-                onContentTap = onContentTap
-            )
+            val mushafPage = @Composable {
+                MushafPage(
+                    lines = lines,
+                    fontFamily = printedFont ?: uthmanic_hafs,
+                    printedStyle = viewType == QuranViewType.PRINTED,
+                    // The two opening pages are printed as short centered lines
+                    justify = pageIdx >= 2,
+                    isCurrentPage = isCurrentPage,
+                    onVersePointerInput = onVersePointerInput,
+                    onSuraHeaderGloballyPositioned = onSuraHeaderGloballyPositioned,
+                    onContentTap = onContentTap
+                )
+            }
+
+            val header = remember(pageIdx) { getPageHeader(pageIdx + 1) }
+            if (viewType == QuranViewType.PRINTED && header != null) {
+                PrintedPageFrame(
+                    pageNum = pageIdx + 1,
+                    juzNum = header.first,
+                    suraNum = header.second,
+                    content = mushafPage
+                )
+            }
+            else mushafPage()
         }
         else Column(
             modifier = columnModifier,
@@ -161,6 +184,8 @@ internal fun PageContent(
                         onVersePointerInput = onVersePointerInput
                     )
                 }
+                // Drawn by MushafPage above
+                QuranViewType.MUSHAF, QuranViewType.PRINTED -> {}
             }
 
             if (isCurrentPage && scrollTo > 0f) {
@@ -294,6 +319,8 @@ private fun PageViewScreen(
 @Composable
 private fun MushafPage(
     lines: List<Section?>,
+    fontFamily: FontFamily,
+    printedStyle: Boolean,
     justify: Boolean,
     isCurrentPage: Boolean,
     onVersePointerInput: (PointerInputScope, TextLayoutResult?, AnnotatedString) -> Unit,
@@ -306,15 +333,16 @@ private fun MushafPage(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 8.dp)
+            // The printed page's frame already holds the lines off the edges
+            .padding(horizontal = if (printedStyle) 0.dp else 8.dp)
             .pointerInput(Unit) { detectTapGestures { onContentTap() } },
         contentAlignment = Alignment.Center
     ) {
         val lineHeight = maxHeight / QuranPageBuilder.MUSHAF_LINES
         val density = LocalDensity.current
-        val fontSize = remember(lines, constraints, density) {
+        val fontSize = remember(lines, fontFamily, constraints, density) {
             // Width grows linearly with font size, so measuring each line once at 100sp is enough
-            val referenceStyle = TextStyle(fontFamily = uthmanic_hafs, fontSize = 100.sp)
+            val referenceStyle = TextStyle(fontFamily = fontFamily, fontSize = 100.sp)
             val widestLine = lines.filterIsInstance<MushafLineSection>().maxOfOrNull { line ->
                 textMeasurer.measure(
                     text = line.words.joinToString(" ") { it.text },
@@ -327,7 +355,7 @@ private fun MushafPage(
             val heightFit = with(density) { (lineHeight * 0.55f).toSp().value }
             minOf(widthFit, heightFit).sp
         }
-        val wordStyle = TextStyle(fontFamily = uthmanic_hafs, fontSize = fontSize, color = textColor)
+        val wordStyle = TextStyle(fontFamily = fontFamily, fontSize = fontSize, color = textColor)
 
         // Mushaf lines read right to left whatever the app language
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -357,18 +385,31 @@ private fun MushafPage(
                                     )
                                 }
                             }
-                            is SuraHeaderSection -> SuraHeader(
-                                suraNum = line.suraNum,
-                                suraName = line.suraName,
-                                isCurrentPage = isCurrentPage,
-                                textSize = fontSize.value.toInt(),
-                                height = lineHeight,
-                                onGloballyPositioned = onSuraHeaderGloballyPositioned
-                            )
-                            is BasmalahSection -> Basmalah(
-                                textSize = fontSize.value.toInt(),
-                                height = lineHeight
-                            )
+                            is SuraHeaderSection ->
+                                if (printedStyle) PrintedSuraHeader(
+                                    suraNum = line.suraNum,
+                                    suraName = line.suraName,
+                                    height = lineHeight,
+                                    isCurrentPage = isCurrentPage,
+                                    onGloballyPositioned = onSuraHeaderGloballyPositioned
+                                )
+                                else SuraHeader(
+                                    suraNum = line.suraNum,
+                                    suraName = line.suraName,
+                                    isCurrentPage = isCurrentPage,
+                                    textSize = fontSize.value.toInt(),
+                                    height = lineHeight,
+                                    onGloballyPositioned = onSuraHeaderGloballyPositioned
+                                )
+                            is BasmalahSection ->
+                                if (printedStyle) PrintedBasmalah(
+                                    height = lineHeight,
+                                    contentDescription = stringResource(R.string.basmalah)
+                                )
+                                else Basmalah(
+                                    textSize = fontSize.value.toInt(),
+                                    height = lineHeight
+                                )
                         }
                     }
                 }

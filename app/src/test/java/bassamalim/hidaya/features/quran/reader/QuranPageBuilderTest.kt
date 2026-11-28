@@ -13,7 +13,7 @@ class QuranPageBuilderTest {
     private var nextId = 1
     private fun verse(suraNum: Int, num: Int, pageNum: Int, line: Int) = Verse(
         id = nextId++, num = num, juzNum = 1, suraNum = suraNum, pageNum = pageNum,
-        decoratedText = "v$suraNum:$num", plainText = "", mushafText = "", startLineNum = line, endLineNum = line,
+        decoratedText = "v$suraNum:$num", plainText = "", mushafText = "", qcfV2Text = "", startLineNum = line, endLineNum = line,
         translationEn = "t$suraNum:$num", interpretation = ""
     )
 
@@ -104,6 +104,7 @@ class QuranPageBuilderTest {
     private fun mushafVerse(id: Int, suraNum: Int, num: Int, pageNum: Int, line: Int, text: String) = Verse(
         id = id, num = num, juzNum = 1, suraNum = suraNum,
         pageNum = pageNum, decoratedText = "", plainText = "", mushafText = text,
+        qcfV2Text = text.uppercase(),
         startLineNum = line, endLineNum = line + text.count { it == '\n' },
         translationEn = "", interpretation = ""
     )
@@ -118,8 +119,8 @@ class QuranPageBuilderTest {
         Language.ARABIC
     )
 
-    private fun mushafPage(num: Int, selected: Int? = null) =
-        mushafBuilder.buildMushafPage(num, selected, -1, Color.Black, Color.Red, Color.Blue)
+    private fun mushafPage(num: Int, selected: Int? = null, printed: Boolean = false) =
+        mushafBuilder.buildMushafPage(num, printed, selected, -1, Color.Black, Color.Red, Color.Blue)
 
     private fun Section?.words() = (this as MushafLineSection).words.map { it.text }
 
@@ -159,6 +160,15 @@ class QuranPageBuilderTest {
 
         assertEquals("2", word.getStringAnnotations(0, word.length).single().tag)
         assertEquals(Color.Red, word.spanStyles.single().item.color)
+    }
+
+    @Test
+    fun `printed mushaf lines hold the qcf glyph codes in the same slots`() {
+        val lines = mushafPage(1, printed = true)
+
+        assertEquals(listOf("A", "B"), lines[1].words())
+        assertEquals(listOf("C"), lines[2].words())
+        assertEquals(listOf("D", "E"), lines[3].words())
     }
 
 }

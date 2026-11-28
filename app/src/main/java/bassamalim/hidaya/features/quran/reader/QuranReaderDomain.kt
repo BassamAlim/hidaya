@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import bassamalim.hidaya.core.data.repositories.AnalyticsRepository
 import bassamalim.hidaya.core.data.repositories.AppSettingsRepository
+import bassamalim.hidaya.core.data.repositories.QuranFontsRepository
 import bassamalim.hidaya.core.data.repositories.QuranRepository
 import bassamalim.hidaya.core.data.repositories.UserRepository
 import bassamalim.hidaya.core.enums.Language
@@ -21,6 +22,7 @@ import javax.inject.Singleton
 class QuranReaderDomain @Inject constructor(
     private val app: Application,
     private val quranRepository: QuranRepository,
+    private val quranFontsRepository: QuranFontsRepository,
     private val appSettingsRepository: AppSettingsRepository,
     private val userRepository: UserRepository,
     private val analyticsRepository: AnalyticsRepository,
@@ -83,7 +85,7 @@ class QuranReaderDomain @Inject constructor(
 
     fun getViewType() = quranRepository.getViewType()
 
-    fun getFillPage() = quranRepository.getFillPage()
+    fun getPrintedPageFont(pageNum: Int) = quranFontsRepository.getPageFont(pageNum)
 
     suspend fun getShouldShowTutorial() = quranRepository.getShouldShowReaderTutorial().first()
 

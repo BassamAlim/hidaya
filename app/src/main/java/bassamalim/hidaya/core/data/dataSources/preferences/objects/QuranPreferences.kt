@@ -12,7 +12,6 @@ data class QuranPreferences(
     @Serializable(with = IntBooleanPersistentMapSerializer::class)
     val suraFavorites: PersistentMap<Int, Boolean> = persistentMapOf(),
     val viewType: QuranViewType = QuranViewType.PAGE,
-    val fillPage: Boolean = false,
     val textSize: Float = 30f,
     val keepScreenOn: Boolean = false,
     val bookmarks: QuranBookmarks = QuranBookmarks(),

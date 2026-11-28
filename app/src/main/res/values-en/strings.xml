@@ -170,7 +170,7 @@
     <string name="stop_athan">Stop athan</string>
     <string name="for_reciter">for reciter</string>
     <string name="verse_number">Verse number</string>
-    <string name="display_method">View Method</string>
+    <string name="display_method">Display mode</string>
     <string name="qibla">Qibla</string>
     <string name="compass_north">N</string>
     <string name="compass_east">E</string>
@@ -197,7 +197,9 @@
     <string name="compass_calibration">Compass calibration</string>
     <string name="previous_prayer">Previous Prayer</string>
     <string name="next_prayer">Upcoming Prayer</string>
-    <string name="fill_page">Printed mushaf layout</string>
+    <string name="printed_mushaf_download">Download pages (about 200 MB)</string>
+    <string name="printed_mushaf_progress">Downloading: %1$s of %2$s</string>
+    <string name="printed_mushaf_credit">Fonts by King Fahd Glorious Quran Printing Complex</string>
     <string name="sources">Sources</string>
     <string name="bookmarked_verses">Bookmarked verses</string>
     <string name="bookmarks_hint">To save a verse, press and hold it, then pick one of the colored bookmarks.</string>

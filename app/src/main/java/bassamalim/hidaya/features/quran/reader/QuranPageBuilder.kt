@@ -102,10 +102,12 @@ class QuranPageBuilder(
 
     /**
      * Mushaf view: the page's lines as printed, null for a blank one. Trailing blanks are dropped,
-     * so the two opening pages come out shorter.
+     * so the two opening pages come out shorter. [printed] gives the words as QCF V2 glyph codes,
+     * for the page's own font, instead of Hafs text.
      */
     fun buildMushafPage(
         pageNumber: Int,
+        printed: Boolean,
         selectedVerseId: Int?,
         trackedVerseId: Int,
         defaultVerseColor: Color,
@@ -127,7 +129,8 @@ class QuranPageBuilder(
                 trackedVerseId -> trackedVerseColor
                 else -> defaultVerseColor
             }
-            verse.mushafText.split('\n').forEachIndexed { i, segment ->
+            val text = if (printed) verse.qcfV2Text else verse.mushafText
+            text.split('\n').forEachIndexed { i, segment ->
                 segment.split(' ').mapTo(lineWords.getOrPut(verse.startLineNum + i) { mutableListOf() }) {
                     buildAnnotatedString {
                         pushStringAnnotation(tag = verse.id.toString(), annotation = verse.id.toString())
@@ -168,6 +171,10 @@ class QuranPageBuilder(
             firstVerse.startLineNum - 1 to BasmalahSection()
         )
     }
+
+    /** The juz and sura a page opens in, for the printed page's header; null without verses. */
+    fun getPageHeader(pageNumber: Int): Pair<Int, Int>? =
+        pageVerseEntities(pageNumber).firstOrNull()?.let { it.juzNum to it.suraNum }
 
     /** The page's verses, which are contiguous since verses are ordered by page. */
     private fun pageVerseEntities(pageNumber: Int): List<VerseEntity> {
