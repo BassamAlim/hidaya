@@ -44,6 +44,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextMotion
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -126,8 +127,6 @@ internal fun PageContent(
                     lines = lines,
                     fontFamily = printedFont ?: uthmanic_hafs,
                     printedStyle = viewType == QuranViewType.PRINTED,
-                    // The two opening pages are printed as short centered lines
-                    justify = pageIdx >= 2,
                     isCurrentPage = isCurrentPage,
                     onVersePointerInput = onVersePointerInput,
                     onSuraHeaderGloballyPositioned = onSuraHeaderGloballyPositioned,
@@ -321,7 +320,6 @@ private fun MushafPage(
     lines: List<Section?>,
     fontFamily: FontFamily,
     printedStyle: Boolean,
-    justify: Boolean,
     isCurrentPage: Boolean,
     onVersePointerInput: (PointerInputScope, TextLayoutResult?, AnnotatedString) -> Unit,
     onSuraHeaderGloballyPositioned: (Int, Boolean, LayoutCoordinates) -> Unit,
@@ -329,6 +327,9 @@ private fun MushafPage(
 ) {
     val textMeasurer = rememberTextMeasurer()
     val textColor = MaterialTheme.colorScheme.onSurface
+    // Some QCF page fonts carry broken TrueType hinting that tears glyphs apart (page 5's
+    // "لهم" draws as a blob). Linear text, which is what Animated turns on, draws them unhinted.
+    val textMotion = if (printedStyle) TextMotion.Animated else TextMotion.Static
 
     BoxWithConstraints(
         modifier = Modifier
@@ -342,7 +343,7 @@ private fun MushafPage(
         val density = LocalDensity.current
         val fontSize = remember(lines, fontFamily, constraints, density) {
             // Width grows linearly with font size, so measuring each line once at 100sp is enough
-            val referenceStyle = TextStyle(fontFamily = fontFamily, fontSize = 100.sp)
+            val referenceStyle = TextStyle(fontFamily = fontFamily, fontSize = 100.sp, textMotion = textMotion)
             val widestLine = lines.filterIsInstance<MushafLineSection>().maxOfOrNull { line ->
                 textMeasurer.measure(
                     text = line.words.joinToString(" ") { it.text },
@@ -355,7 +356,12 @@ private fun MushafPage(
             val heightFit = with(density) { (lineHeight * 0.55f).toSp().value }
             minOf(widthFit, heightFit).sp
         }
-        val wordStyle = TextStyle(fontFamily = fontFamily, fontSize = fontSize, color = textColor)
+        val wordStyle = TextStyle(
+            fontFamily = fontFamily,
+            fontSize = fontSize,
+            color = textColor,
+            textMotion = textMotion
+        )
 
         // Mushaf lines read right to left whatever the app language
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -373,7 +379,7 @@ private fun MushafPage(
                                     .fillMaxWidth()
                                     .wrapContentHeight(unbounded = true),
                                 horizontalArrangement =
-                                    if (justify) Arrangement.SpaceBetween
+                                    if (!line.isCentered) Arrangement.SpaceBetween
                                     else Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {

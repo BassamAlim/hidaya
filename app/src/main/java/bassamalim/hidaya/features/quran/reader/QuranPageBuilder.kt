@@ -149,7 +149,13 @@ class QuranPageBuilder(
                     if (line < 1) lines[MUSHAF_LINES + line - 1] = section
             }
 
-        for ((line, words) in lineWords) lines[line - 1] = MushafLineSection(words)
+        for ((line, words) in lineWords) {
+            lines[line - 1] = MushafLineSection(
+                words = words,
+                // The two opening pages are printed as short centered lines
+                isCentered = pageNumber <= 2 || (pageNumber to line) in CENTERED_LINES
+            )
+        }
 
         return lines.toList().dropLastWhile { it == null }
     }
@@ -245,6 +251,17 @@ class QuranPageBuilder(
 
     companion object {
         const val MUSHAF_LINES = 15
+
+        /**
+         * (page, line) of the lines the print centers rather than justifies, past the opening
+         * two pages: those under 93% of their page's usual width in the QCF V2 fonts, each
+         * checked against the KFGQPC pages.
+         */
+        private val CENTERED_LINES = setOf(
+            255 to 2, 528 to 9, 534 to 6, 545 to 6, 586 to 1, 593 to 2, 594 to 5, 600 to 10,
+            602 to 5, 602 to 11, 602 to 15, 603 to 10, 603 to 15,
+            604 to 4, 604 to 9, 604 to 14, 604 to 15
+        )
     }
 
 }

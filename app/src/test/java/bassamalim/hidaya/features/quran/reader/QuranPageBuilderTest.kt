@@ -171,4 +171,10 @@ class QuranPageBuilderTest {
         assertEquals(listOf("D", "E"), lines[3].words())
     }
 
+    @Test
+    fun `the opening pages' lines are centered, and a later page's only where the print centers them`() {
+        assertTrue((mushafPage(1)[1] as MushafLineSection).isCentered)
+        assertEquals(false, (mushafPage(3)[1] as MushafLineSection).isCentered)
+    }
+
 }
