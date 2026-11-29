@@ -51,18 +51,25 @@ class PrayersWidget(
 ) : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val context = context.withAppLocale()  // app language, not the device's (pre-API 33)
-
-        val theme = appSettingsRepository.getTheme().first()
-        val items = withContext(dispatcher) {
-            getPrayerItems(context)
-        }
+        val seenRefresh = widgetRefreshes.value
+        val initial = loadSnapshot(context)
 
         provideContent {
+            val (theme, localized, items) =
+                rememberSnapshot(initial, seenRefresh) { loadSnapshot(context) }.value
             GlanceTheme(colors = widgetColors(theme)) {
-                WidgetContent(items, context)
+                WidgetContent(items, localized)
             }
         }
+    }
+
+    private suspend fun loadSnapshot(context: Context): WidgetSnapshot<List<PrayerWidgetItem>?> {
+        val localized = context.withAppLocale()  // app language, not the device's (pre-API 33)
+        return WidgetSnapshot(
+            theme = appSettingsRepository.getTheme().first(),
+            context = localized,
+            data = withContext(dispatcher) { getPrayerItems(localized) }
+        )
     }
 
     @Composable

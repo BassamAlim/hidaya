@@ -9,8 +9,6 @@ data class QuizTestUiState(
     val correctIndex: Int = -1,
     /** Set once the user answers, which reveals the correct answer */
     val chosenIndex: Int? = null,
-    /** Background on the answer, shown with the reveal */
-    val description: String? = null,
     val sessionAnswered: Int = 0,
     val sessionCorrect: Int = 0,
     val currentStreak: Int = 0,

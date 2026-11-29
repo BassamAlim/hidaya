@@ -150,7 +150,6 @@
     <string name="year">Year</string>
     <string name="month">Month</string>
     <string name="day">Day</string>
-    <string name="interpretation">Interpretation</string>
     <string name="reference">Reference</string>
     <string name="choose_books">Choose the books</string>
     <string name="selected_books">Selected books</string>
@@ -171,8 +170,12 @@
     <string name="stop_athan">Stop athan</string>
     <string name="for_reciter">for reciter</string>
     <string name="verse_number">Verse number</string>
-    <string name="display_method">View Method</string>
+    <string name="display_method">Display mode</string>
     <string name="qibla">Qibla</string>
+    <string name="compass_north">N</string>
+    <string name="compass_east">E</string>
+    <string name="compass_south">S</string>
+    <string name="compass_west">W</string>
     <string name="numerals_language">Numerals language</string>
     <string name="select_country">Choose country</string>
     <string name="select_city">Choose city</string>
@@ -194,7 +197,9 @@
     <string name="compass_calibration">Compass calibration</string>
     <string name="previous_prayer">Previous Prayer</string>
     <string name="next_prayer">Upcoming Prayer</string>
-    <string name="fill_page">Fill page</string>
+    <string name="printed_mushaf_download">Download pages (about 200 MB)</string>
+    <string name="printed_mushaf_progress">Downloading: %1$s of %2$s</string>
+    <string name="printed_mushaf_credit">Fonts by King Fahd Glorious Quran Printing Complex</string>
     <string name="sources">Sources</string>
     <string name="bookmarked_verses">Bookmarked verses</string>
     <string name="bookmarks_hint">To save a verse, press and hold it, then pick one of the colored bookmarks.</string>
@@ -231,6 +236,15 @@
     <string name="no_date_placeholder">--</string>
     <string name="expand">Expand</string>
     <string name="continue_listening">Continue listening</string>
+    <string name="listen_to_sura">Listen to sura</string>
+    <string name="all_suras">All suras</string>
+    <string name="delete">Delete</string>
+    <string name="delete_downloads">Delete downloads</string>
+    <string name="delete_downloads_confirmation">Delete all downloaded suras of this reciter?</string>
+    <string name="download_all_confirmation">Download all of this reciter\'s suras? This can use a lot of data and storage.</string>
+    <string name="download_all">Download all</string>
+    <string name="all_reciters">All reciters</string>
+    <string name="last_reciter">Last reciter</string>
     <string name="no_recitations_found">No recitations found</string>
     <string name="back">Back</string>
     <string name="report_wrong_prayer_times">Report wrong prayer times</string>
@@ -352,7 +366,6 @@
     <string name="quiz_session">%1$s of %2$s correct this session</string>
     <string name="correct_answer">Correct answer</string>
     <string name="wrong_answer">Wrong answer</string>
-    <string name="about_the_answer">About the answer</string>
     <string name="current_streak">Current streak</string>
     <string name="accuracy">Accuracy</string>
     <string name="verse_guess_points_record">Locate-the-verse points</string>

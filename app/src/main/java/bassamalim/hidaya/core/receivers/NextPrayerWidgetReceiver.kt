@@ -36,15 +36,23 @@ class NextPrayerWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == ACTION_UPDATE) {
-            MainScope().launch { glanceAppWidget.updateAll(context) }
-            scheduleNextUpdate(context)
+        when (intent.action) {
+            // A clock or time zone change makes the scheduled tick and the shown times stale
+            ACTION_UPDATE, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
+                // Armed here, not only in provideGlance: an update that lands in a live
+                // session doesn't rerun provideGlance, which used to end the chain
+                scheduleNextMinute(context)
+                // goAsync keeps the process from being frozen before the redraw finishes
+                val pendingResult = goAsync()
+                MainScope().launch {
+                    try {
+                        glanceAppWidget.updateAll(context)
+                    } finally {
+                        pendingResult.finish()
+                    }
+                }
+            }
         }
-    }
-
-    override fun onEnabled(context: Context) {
-        super.onEnabled(context)
-        scheduleNextUpdate(context)
     }
 
     override fun onDisabled(context: Context) {
@@ -55,13 +63,15 @@ class NextPrayerWidgetReceiver : GlanceAppWidgetReceiver() {
     companion object {
         const val ACTION_UPDATE = "bassamalim.hidaya.NEXT_PRAYER_WIDGET_UPDATE"
 
-        fun scheduleNextUpdate(context: Context) {
+        /**
+         * Redraws the widget at the next whole minute, so the countdown and the 30-minute
+         * switch land on time; every tick sets the next one. RTC doesn't wake the phone: while
+         * the screen is off nothing runs, and the missed redraw is delivered when it turns on.
+         */
+        fun scheduleNextMinute(context: Context) {
+            val atMillis = (System.currentTimeMillis() / 60_000 + 1) * 60_000
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            alarmManager.setExact(
-                AlarmManager.RTC,
-                System.currentTimeMillis() + 60_000L,
-                buildPendingIntent(context)
-            )
+            alarmManager.setExact(AlarmManager.RTC, atMillis, buildPendingIntent(context))
         }
 
         fun cancelUpdates(context: Context) {

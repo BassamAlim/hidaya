@@ -1,6 +1,5 @@
 package bassamalim.hidaya.features.remembrances.reader
 
-import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -58,12 +57,14 @@ class RemembranceReaderViewModel @Inject constructor(
 
     private suspend fun getItems(): List<RemembrancePassage> {
         val remembrancePassages = domain.getRemembrancePassages(id)
+        val repetitions = domain.getTodayRepetitions()
         return remembrancePassages.filter {
             !(language == Language.ENGLISH && it.textEn.isNullOrEmpty())
         }.map { passage ->
             when (language) {
                 Language.ARABIC -> {
-                    val countableRepetition = passage.repetitionAr.isDigitsOnly()
+                    val total = passage.repetitionAr.toIntOrNull()
+                    val current = total?.let { (repetitions[passage.id] ?: 0).coerceAtMost(it) }
 
                     RemembrancePassage(
                         id = passage.id,
@@ -73,12 +74,12 @@ class RemembranceReaderViewModel @Inject constructor(
                         reference = passage.referenceAr,
                         repetitionText = translateNums(
                             string =
-                                if (countableRepetition) "0/${passage.repetitionAr}"
+                                if (total != null) "$current/$total"
                                 else passage.repetitionAr,
                             numeralsLanguage = numeralsLanguage
                         ),
-                        repetitionTotal = passage.repetitionAr.toIntOrNull(),
-                        repetitionCurrent = 0,
+                        repetitionTotal = total,
+                        repetitionCurrent = current,
                         isTitleAvailable = isTitleAvailable(passage.titleAr),
                         isTranslationAvailable = false,
                         isVirtueAvailable = isVirtueAvailable(passage.virtueAr),
@@ -86,7 +87,8 @@ class RemembranceReaderViewModel @Inject constructor(
                     )
                 }
                 Language.ENGLISH -> {
-                    val countableRepetition = passage.repetitionEn.isDigitsOnly()
+                    val total = passage.repetitionEn.toIntOrNull()
+                    val current = total?.let { (repetitions[passage.id] ?: 0).coerceAtMost(it) }
 
                     RemembrancePassage(
                         id = passage.id,
@@ -97,12 +99,12 @@ class RemembranceReaderViewModel @Inject constructor(
                         reference = passage.referenceEn,
                         repetitionText = translateNums(
                             string =
-                                if (countableRepetition) "0/${passage.repetitionEn}"
+                                if (total != null) "$current/$total"
                                 else passage.repetitionEn,
                             numeralsLanguage = numeralsLanguage
                         ),
-                        repetitionTotal = passage.repetitionEn.toIntOrNull(),
-                        repetitionCurrent = 0,
+                        repetitionTotal = total,
+                        repetitionCurrent = current,
                         isTitleAvailable = isTitleAvailable(passage.titleEn),
                         isTranslationAvailable = isTranslationAvailable(passage.textEnTranslation),
                         isVirtueAvailable = isVirtueAvailable(passage.virtueEn),
@@ -125,6 +127,7 @@ class RemembranceReaderViewModel @Inject constructor(
         if (passage.isRepetitionComplete) return RepetitionResult.IGNORED
 
         val newCurrent = (passage.repetitionCurrent ?: 0) + 1
+        domain.setRepetition(passageId, newCurrent)
         _uiState.update { it.copy(
             items = it.items.map { item ->
                 if (item.id == passageId) item.copy(

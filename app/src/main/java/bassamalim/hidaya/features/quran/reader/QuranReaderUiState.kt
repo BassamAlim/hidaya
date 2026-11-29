@@ -14,7 +14,6 @@ data class QuranReaderUiState(
     val trackedVerseId: Int = -1,
     val selectedVerse: Verse? = null,
     val viewType: QuranViewType = QuranViewType.PAGE,
-    val fillPage: Boolean = false,
     val textSize: Float = 15f,
     val keepScreenOn: Boolean = false,
     val playerState: PlaybackStatus = PlaybackStatus.STOPPED,

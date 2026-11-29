@@ -23,6 +23,10 @@ val tajwal = FontFamily(
 
 val hafs_smart = FontFamily(Font(R.font.hafs_smart_8))
 val uthmanic_hafs = FontFamily(Font(R.font.uthmanic_hafs_v22))
+/** KFGQPC mushaf ornaments, drawn by ligature: "header", "juz001".."juz030", "s1open"... */
+val quran_common = FontFamily(Font(R.font.quran_common))
+/** Sura names as printed, drawn by ligature: "surah001".."surah114" */
+val surah_names = FontFamily(Font(R.font.surah_name_v4))
 
 /**
  * App-wide text styles. Prefer these over ad-hoc `TextStyle(...)` so type ramps

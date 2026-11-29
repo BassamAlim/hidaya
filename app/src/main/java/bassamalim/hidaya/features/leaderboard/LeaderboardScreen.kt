@@ -19,7 +19,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.FactCheck
+import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.TravelExplore
@@ -98,7 +98,7 @@ private val RankType.icon get() = when (this) {
     RankType.BY_READING -> Icons.AutoMirrored.Default.MenuBook
     RankType.BY_LISTENING -> Icons.Default.Headphones
     RankType.BY_VERSE_GUESS_POINTS -> Icons.Default.TravelExplore
-    RankType.BY_QUIZ_LEARNED -> Icons.AutoMirrored.Default.FactCheck
+    RankType.BY_QUIZ_LEARNED -> @Suppress("DEPRECATION") Icons.Default.FactCheck // unmirrored: a flipped check reads wrong in RTL
 }
 
 @Composable

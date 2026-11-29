@@ -19,6 +19,12 @@ class RemembranceReaderDomain @Inject constructor(
 
     suspend fun getRemembrancePassages(id: Int) = remembrancesRepository.getRemembrancePassages(id)
 
+    suspend fun getTodayRepetitions() = remembrancesRepository.getTodayRepetitions()
+
+    fun setRepetition(passageId: Int, count: Int) {
+        remembrancesRepository.setRepetition(passageId, count)
+    }
+
     fun getTextSize() = remembrancesRepository.getTextSize()
 
     suspend fun setTextSize(textSize: Float) {

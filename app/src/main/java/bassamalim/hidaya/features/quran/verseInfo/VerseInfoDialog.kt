@@ -21,7 +21,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bassamalim.hidaya.R
 import bassamalim.hidaya.core.models.QuranBookmarks
@@ -109,7 +108,7 @@ private fun VerseTextSection(verseText: String) {
 private fun InterpretationSection(interpretation: AnnotatedString) {
     Column {
         MyText(
-            text = stringResource(R.string.interpretation),
+            text = stringResource(R.string.interpretation_source),
             modifier = Modifier.padding(bottom = 6.dp),
             fontWeight = FontWeight.Bold
         )
@@ -118,12 +117,6 @@ private fun InterpretationSection(interpretation: AnnotatedString) {
             text = interpretation,
             modifier = Modifier.padding(bottom = 6.dp),
             textAlign = TextAlign.Justify
-        )
-
-        MyText(
-            text = "- ${stringResource(R.string.interpretation_source)}",
-            modifier = Modifier.padding(bottom = 6.dp),
-            fontSize = 14.sp
         )
     }
 }

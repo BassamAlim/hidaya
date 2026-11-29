@@ -10,6 +10,7 @@ import bassamalim.hidaya.core.enums.QuranViewType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -43,14 +44,10 @@ class QuranSettingsViewModel @Inject constructor(
             reciterNames = domain.getReciterNames()
             reciterIds = Array(size = reciterNames.size) { idx -> idx }
 
-            val viewType = domain.getViewType().first()
-            val fillPage = domain.getFillPage().first()
             _uiState.update { it.copy(
                 isLoading = false,
-                viewType = viewType,
-                fillPage = fillPage,
-                isTextSizeSliderEnabled = !fillPage,
-                isFillPageEnabled = viewType == QuranViewType.PAGE,
+                viewType = domain.getViewType().first(),
+                fontPagesDownloaded = domain.getDownloadedFontPages(),
                 textSize = domain.getTextSize().first(),
                 keepScreenOn = domain.getKeepScreenOn().first(),
                 reciterId = domain.getReciterId().first(),
@@ -58,22 +55,45 @@ class QuranSettingsViewModel @Inject constructor(
                 shouldStopOnSuraEnd = domain.getShouldStopOnSuraEnd().first(),
                 shouldStopOnPageEnd = domain.getShouldStopOnPageEnd().first()
             )}
+
+            observeFontsDownload()
         }
+    }
+
+    private suspend fun observeFontsDownload() {
+        combine(
+            domain.observeIsFontsDownloading(),
+            domain.observeFontsProgress()
+        ) { isDownloading, progress -> isDownloading to progress }
+            .collect { (isDownloading, progress) ->
+                // Pages download in order, so the page reached is also the count on disk
+                val downloaded = progress ?: domain.getDownloadedFontPages()
+                _uiState.update { it.copy(
+                    isFontsDownloading = isDownloading,
+                    fontPagesDownloaded = downloaded
+                )}
+            }
     }
 
     fun onViewTypeChange(viewType: QuranViewType) {
         _uiState.update { it.copy(
-            viewType = viewType,
-            isFillPageEnabled = viewType == QuranViewType.PAGE,
-            isTextSizeSliderEnabled = viewType == QuranViewType.LIST
+            viewType = viewType
         )}
     }
 
-    fun onFillPageChange(fillPage: Boolean) {
-        _uiState.update { it.copy(
-            fillPage = fillPage,
-            isTextSizeSliderEnabled = !fillPage
-        )}
+    fun onDownloadFontsClick() {
+        domain.downloadFonts()
+    }
+
+    fun onCancelFontsDownloadClick() {
+        domain.cancelFontsDownload()
+    }
+
+    fun onDeleteFontsClick() {
+        viewModelScope.launch {
+            domain.deleteFonts()
+            _uiState.update { it.copy(fontPagesDownloaded = domain.getDownloadedFontPages()) }
+        }
     }
 
     fun onTextSizeChange(size: Float) {
@@ -119,7 +139,6 @@ class QuranSettingsViewModel @Inject constructor(
     fun onSave() {
         viewModelScope.launch {
             domain.setViewType(uiState.value.viewType)
-            domain.setFillPage(uiState.value.fillPage)
             domain.setTextSize(uiState.value.textSize)
             domain.setKeepScreenOn(uiState.value.keepScreenOn)
             domain.setReciterId(uiState.value.reciterId)

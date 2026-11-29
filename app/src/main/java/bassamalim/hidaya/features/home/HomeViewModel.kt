@@ -120,7 +120,14 @@ class HomeViewModel @Inject constructor(
 
         val leaderboardConnected = domain.syncRecords()
 
-        _uiState.update { it.withPrayers().copy(
+        val language = domain.getLanguage()
+        val numeralsLanguage = domain.getNumeralsLanguage().first()
+
+        // withPrayers() and the countdown read these from _uiState, so they must be set here
+        _uiState.update { it.copy(
+            language = language,
+            numeralsLanguage = numeralsLanguage
+        ).withPrayers().copy(
             isLoading = false,
             pendingPermissions = pendingPermissions,
             isLeaderboardEnabled = leaderboardConnected

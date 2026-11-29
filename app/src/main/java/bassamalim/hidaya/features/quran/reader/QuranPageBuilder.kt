@@ -100,6 +100,88 @@ class QuranPageBuilder(
         return sections
     }
 
+    /**
+     * Mushaf view: the page's lines as printed, null for a blank one. Trailing blanks are dropped,
+     * so the two opening pages come out shorter. [printed] gives the words as QCF V2 glyph codes,
+     * for the page's own font, instead of Hafs text.
+     */
+    fun buildMushafPage(
+        pageNumber: Int,
+        printed: Boolean,
+        selectedVerseId: Int?,
+        trackedVerseId: Int,
+        defaultVerseColor: Color,
+        selectedVerseColor: Color,
+        trackedVerseColor: Color
+    ): List<Section?> {
+        val lines = arrayOfNulls<Section>(MUSHAF_LINES)
+        val lineWords = sortedMapOf<Int, MutableList<AnnotatedString>>()
+        val pageVerses = pageVerseEntities(pageNumber)
+
+        for (verse in pageVerses) {
+            if (verse.num == 1) {
+                for ((line, section) in suraStartLines(verse))
+                    if (line >= 1) lines[line - 1] = section
+            }
+
+            val color = when (verse.id) {
+                selectedVerseId -> selectedVerseColor
+                trackedVerseId -> trackedVerseColor
+                else -> defaultVerseColor
+            }
+            val text = if (printed) verse.qcfV2Text else verse.mushafText
+            text.split('\n').forEachIndexed { i, segment ->
+                segment.split(' ').mapTo(lineWords.getOrPut(verse.startLineNum + i) { mutableListOf() }) {
+                    buildAnnotatedString {
+                        pushStringAnnotation(tag = verse.id.toString(), annotation = verse.id.toString())
+                        withStyle(SpanStyle(color = color)) { append(it) }
+                        pop()
+                    }
+                }
+            }
+        }
+
+        // A sura opening the next page can have its header at the foot of this one
+        allVerses.firstOrNull { it.pageNum == pageNumber + 1 }
+            ?.takeIf { it.num == 1 }
+            ?.let { next ->
+                for ((line, section) in suraStartLines(next))
+                    if (line < 1) lines[MUSHAF_LINES + line - 1] = section
+            }
+
+        for ((line, words) in lineWords) {
+            lines[line - 1] = MushafLineSection(
+                words = words,
+                // The two opening pages are printed as short centered lines
+                isCentered = pageNumber <= 2 || (pageNumber to line) in CENTERED_LINES
+            )
+        }
+
+        return lines.toList().dropLastWhile { it == null }
+    }
+
+    /**
+     * The header and basmalah lines just above a sura's first verse, numbered on that verse's page,
+     * so a line below 1 falls at the end of the page before.
+     */
+    private fun suraStartLines(firstVerse: VerseEntity): List<Pair<Int, Section>> {
+        val header = SuraHeaderSection(
+            suraNum = firstVerse.suraNum,
+            suraName = suraNames[firstVerse.suraNum - 1]
+        )
+        // Al-Fatiha's basmalah is its first verse, and At-Tawbah has none
+        return if (firstVerse.suraNum == 1 || firstVerse.suraNum == 9)
+            listOf(firstVerse.startLineNum - 1 to header)
+        else listOf(
+            firstVerse.startLineNum - 2 to header,
+            firstVerse.startLineNum - 1 to BasmalahSection()
+        )
+    }
+
+    /** The juz and sura a page opens in, for the printed page's header; null without verses. */
+    fun getPageHeader(pageNumber: Int): Pair<Int, Int>? =
+        pageVerseEntities(pageNumber).firstOrNull()?.let { it.juzNum to it.suraNum }
+
     /** The page's verses, which are contiguous since verses are ordered by page. */
     private fun pageVerseEntities(pageNumber: Int): List<VerseEntity> {
         val start = allVerses.indexOfFirst { it.pageNum == pageNumber }
@@ -165,6 +247,21 @@ class QuranPageBuilder(
                 pop()
             }
         }
+    }
+
+    companion object {
+        const val MUSHAF_LINES = 15
+
+        /**
+         * (page, line) of the lines the print centers rather than justifies, past the opening
+         * two pages: those under 93% of their page's usual width in the QCF V2 fonts, each
+         * checked against the KFGQPC pages.
+         */
+        private val CENTERED_LINES = setOf(
+            255 to 2, 528 to 9, 534 to 6, 545 to 6, 586 to 1, 593 to 2, 594 to 5, 600 to 10,
+            602 to 5, 602 to 11, 602 to 15, 603 to 10, 603 to 15,
+            604 to 4, 604 to 9, 604 to 14, 604 to 15
+        )
     }
 
 }

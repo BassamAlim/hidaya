@@ -267,8 +267,16 @@
     </string-array>
 
     <string-array name="quran_view_type_entries">
-        <item>صفحة</item>
-        <item>قائمة</item>
+        <item>قائمة الآيات</item>
+        <item>نص متصل</item>
+        <item>صفحة المصحف</item>
+        <item>المصحف المطبوع</item>
+    </string-array>
+    <string-array name="quran_view_type_descriptions">
+        <item>كل آية في سطر مع ترجمتها</item>
+        <item>الآيات متتابعة بحجم الخط الذي تختاره</item>
+        <item>خمسة عشر سطرًا كما في المصحف المطبوع، بخط حفص</item>
+        <item>صفحات المصحف بخطوط مجمع الملك فهد، كما طُبعت تمامًا</item>
     </string-array>
 
     <string-array name="quran_repeat_mode_entries">

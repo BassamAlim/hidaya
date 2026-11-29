@@ -12,12 +12,15 @@ import java.io.OutputStream
 
 object QuranPreferencesSerializer: Serializer<QuranPreferences> {
 
+    // A removed setting's stored key would otherwise fail decoding and reset every preference
+    private val json = Json { ignoreUnknownKeys = true }
+
     override val defaultValue: QuranPreferences
         get() = QuranPreferences()
 
     override suspend fun readFrom(input: InputStream): QuranPreferences {
         return try {
-            Json.decodeFromString(
+            json.decodeFromString(
                 deserializer = QuranPreferences.serializer(),
                 string = input.readBytes().decodeToString()
             )
@@ -31,7 +34,7 @@ object QuranPreferencesSerializer: Serializer<QuranPreferences> {
     override suspend fun writeTo(t: QuranPreferences, output: OutputStream) {
         withContext(Dispatchers.IO) {
             output.write(
-                Json.encodeToString(
+                json.encodeToString(
                     serializer = QuranPreferences.serializer(),
                     value = t
                 ).encodeToByteArray()

@@ -144,7 +144,6 @@
     <string name="date_converter_subtitle">تحويل بين التقويم الهجري والميلادي</string>
     <string name="select_date">اختر التاريخ</string>
     <string name="no_date_placeholder">--</string>
-    <string name="interpretation">التفسير</string>
     <string name="reference">المرجع</string>
     <string name="choose_books">اختر الكتب</string>
     <string name="selected_books">الكتب المشمولة</string>
@@ -164,8 +163,12 @@
     <string name="for_reciter">للقارئ</string>
     <string name="verse_number">آية رقم</string>
     <string name="basmalah" translatable="false">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</string>
-    <string name="display_method">طريقة العرض</string>
+    <string name="display_method">وضع العرض</string>
     <string name="qibla">القبلة</string>
+    <string name="compass_north">شمال</string>
+    <string name="compass_east">شرق</string>
+    <string name="compass_south">جنوب</string>
+    <string name="compass_west">غرب</string>
     <string name="numerals_language">لغة الأرقام</string>
     <string name="select_country">اختر البلد</string>
     <string name="select_city">اختر المدينة</string>
@@ -186,7 +189,9 @@
     <string name="compass_calibration">معايرة الجهاز</string>
     <string name="previous_prayer">الصلاة السابقة</string>
     <string name="next_prayer">الصلاة القادمة</string>
-    <string name="fill_page">ملئ الصفحة</string>
+    <string name="printed_mushaf_download">تنزيل الصفحات (حوالي ٢٠٠ ميجابايت)</string>
+    <string name="printed_mushaf_progress">جاري التنزيل: %1$s من %2$s</string>
+    <string name="printed_mushaf_credit">خطوط مجمع الملك فهد لطباعة المصحف الشريف</string>
     <string name="sources">المصادر</string>
     <string name="bookmarked_verses">الآيات المحفوظة</string>
     <string name="bookmarks_hint">لحفظ آية، اضغط عليها ضغطة مطولة ثم اختر إحدى العلامات الملونة.</string>
@@ -219,6 +224,15 @@
     <string name="give_permission">السماح بالإذن</string>
     <string name="expand">توسيع</string>
     <string name="continue_listening">متابعة الاستماع</string>
+    <string name="listen_to_sura">الاستماع للسورة</string>
+    <string name="all_suras">كل السور</string>
+    <string name="delete">حذف</string>
+    <string name="delete_downloads">حذف التحميلات</string>
+    <string name="delete_downloads_confirmation">حذف كل السور المحمّلة لهذا القارئ؟</string>
+    <string name="download_all_confirmation">تحميل كل سور هذا القارئ؟ قد يستهلك ذلك قدرًا كبيرًا من البيانات ومساحة التخزين.</string>
+    <string name="download_all">تحميل الكل</string>
+    <string name="all_reciters">كل القراء</string>
+    <string name="last_reciter">آخر قارئ</string>
     <string name="no_recitations_found">لا توجد تلاوات</string>
 
     <string name="in_time">بعد %1$s</string>
@@ -338,7 +352,6 @@
     <string name="quiz_session">%1$s صحيحة من %2$s في هذه الجلسة</string>
     <string name="correct_answer">الإجابة الصحيحة</string>
     <string name="wrong_answer">إجابة خاطئة</string>
-    <string name="about_the_answer">عن الإجابة</string>
     <string name="current_streak">السلسلة الحالية</string>
     <string name="accuracy">نسبة الإصابة</string>
     <string name="verse_guess_points_record">نقاط موضع الآية</string>

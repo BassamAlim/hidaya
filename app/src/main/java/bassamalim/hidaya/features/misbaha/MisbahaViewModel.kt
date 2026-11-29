@@ -36,6 +36,8 @@ class MisbahaViewModel @Inject constructor(
     private fun initializeData() {
         viewModelScope.launch {
             numeralsLanguage = domain.getNumeralsLanguage().first()
+            count = domain.getCount().first()
+            target = domain.getTarget().first()
             _uiState.update { it.copy(isLoading = false) }
             updateState()
         }
@@ -43,8 +45,12 @@ class MisbahaViewModel @Inject constructor(
 
     /** Returns true when this tap completed a round, so the screen can give stronger feedback. */
     fun onIncrementClick(): Boolean {
+        // Not loaded yet: a tap would be overwritten by the saved count
+        if (numeralsLanguage == null) return false
+
         count++
         updateState()
+        domain.saveState(count, target)
 
         val target = target ?: return false
         return count % target == 0
@@ -53,12 +59,14 @@ class MisbahaViewModel @Inject constructor(
     fun onResetClick() {
         count = 0
         updateState()
+        domain.saveState(count, target)
     }
 
     fun onTargetChange(target: Int?) {
         this.target = target
         count = 0
         updateState()
+        domain.saveState(count, target)
     }
 
     private fun updateState() {

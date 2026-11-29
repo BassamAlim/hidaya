@@ -199,8 +199,16 @@
     </string-array>
 
     <string-array name="quran_view_type_entries">
-        <item>Page</item>
-        <item>List</item>
+        <item>Verse list</item>
+        <item>Running text</item>
+        <item>Mushaf page</item>
+        <item>Printed mushaf</item>
+    </string-array>
+    <string-array name="quran_view_type_descriptions">
+        <item>One verse per row, with its translation</item>
+        <item>Verses run on, at the text size you choose</item>
+        <item>The printed mushaf\'s 15 lines, in the Hafs font</item>
+        <item>The pages exactly as printed, in the King Fahd Complex fonts</item>
     </string-array>
 
     <string-array name="quran_repeat_mode_entries">

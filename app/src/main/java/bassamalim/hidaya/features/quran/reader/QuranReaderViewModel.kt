@@ -69,10 +69,9 @@ class QuranReaderViewModel @Inject constructor(
     val uiState = combine(
         _uiState.asStateFlow(),
         domain.getViewType(),
-        domain.getFillPage(),
         domain.getTextSize(),
         domain.getKeepScreenOn()
-    ) { state, viewType, fillPage, textSize, keepScreenOn ->
+    ) { state, viewType, textSize, keepScreenOn ->
         if (state.isLoading) return@combine state
 
         state.copy(
@@ -81,7 +80,6 @@ class QuranReaderViewModel @Inject constructor(
                 numeralsLanguage = numeralsLanguage
             ),
             viewType = if (language == Language.ARABIC) viewType else QuranViewType.LIST,
-            fillPage = fillPage,
             textSize = textSize,
             keepScreenOn = keepScreenOn
         )
@@ -156,6 +154,9 @@ class QuranReaderViewModel @Inject constructor(
 
         domain.stopHandler()
     }
+
+    /** Null until the printed mushaf's fonts are downloaded. */
+    fun getPrintedPageFont(pageNum: Int) = domain.getPrintedPageFont(pageNum)
 
     fun onPageChange(currentPageIdx: Int, pageIdx: Int) {
         if (currentPageIdx != pageIdx) return

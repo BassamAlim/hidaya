@@ -47,7 +47,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bassamalim.hidaya.R
+import bassamalim.hidaya.core.enums.QuranViewType
 import bassamalim.hidaya.core.Globals
 import bassamalim.hidaya.core.enums.PlaybackStatus
 import bassamalim.hidaya.core.ui.components.LoadingScreen
@@ -82,7 +82,6 @@ private const val BARS_AUTO_HIDE_MILLIS = 5000L
 fun QuranReaderScreen(viewModel: QuranReaderViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val activity = LocalActivity.current!!
-    val configuration = LocalConfiguration.current
 
     if (state.isLoading) return LoadingScreen()
 
@@ -151,11 +150,14 @@ fun QuranReaderScreen(viewModel: QuranReaderViewModel) {
                     .fillMaxSize()
                     .safeDrawingPadding()
             ) {
-            TopBar(
-                suraName = state.suraName,
-                pageNumText = state.pageNum,
-                juzNumText = state.juzNum
-            )
+            // The printed page carries its own sura, juz and page number
+            if (state.viewType != QuranViewType.PRINTED) {
+                TopBar(
+                    suraName = state.suraName,
+                    pageNumText = state.pageNum,
+                    juzNumText = state.juzNum
+                )
+            }
 
             Box(
                 modifier = Modifier
@@ -164,7 +166,8 @@ fun QuranReaderScreen(viewModel: QuranReaderViewModel) {
             ) {
                 PageContent(
                     viewType = state.viewType,
-                    fillPage = state.fillPage,
+                    getPrintedPageFont = viewModel::getPrintedPageFont,
+                    getPageHeader = viewModel.pageBuilder::getPageHeader,
                     selectedVerse = state.selectedVerse,
                     trackedVerseId = state.trackedVerseId,
                     textSize = state.textSize.toInt(),
@@ -177,11 +180,11 @@ fun QuranReaderScreen(viewModel: QuranReaderViewModel) {
                     onPageChange = viewModel::onPageChange,
                     buildPage = viewModel.pageBuilder::buildPage,
                     buildListPage = viewModel.pageBuilder::buildListPage,
+                    buildMushafPage = viewModel.pageBuilder::buildMushafPage,
                     onSuraHeaderGloballyPositioned = viewModel::onSuraHeaderGloballyPositioned,
                     onVerseGloballyPositioned = viewModel::onVerseGloballyPositioned,
                     onVersePointerInput = viewModel::onVersePointerInput,
-                    onContentTap = onInteraction,
-                    configuration = configuration
+                    onContentTap = onInteraction
                 )
             }
 

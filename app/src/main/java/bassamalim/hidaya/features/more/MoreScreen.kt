@@ -17,7 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.FactCheck
+import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LiveTv
@@ -82,7 +82,7 @@ fun MoreScreen(viewModel: MoreViewModel) {
     val gamesItems = listOf(
         FeatureItem(
             title = stringResource(R.string.quiz_title),
-            icon = Icons.AutoMirrored.Default.FactCheck,
+            icon = @Suppress("DEPRECATION") Icons.Default.FactCheck, // unmirrored: a flipped check reads wrong in RTL
             onClick = viewModel::onQuizClick
         ),
         FeatureItem(
