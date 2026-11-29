@@ -385,7 +385,6 @@
     <string name="quiz_session">%1$s صحيحة من %2$s في هذه الجلسة</string>
     <string name="correct_answer">الإجابة الصحيحة</string>
     <string name="wrong_answer">إجابة خاطئة</string>
-    <string name="about_the_answer">عن الإجابة</string>
     <string name="current_streak">السلسلة الحالية</string>
     <string name="accuracy">نسبة الإصابة</string>
     <string name="verse_guess_points_record">نقاط موضع الآية</string>

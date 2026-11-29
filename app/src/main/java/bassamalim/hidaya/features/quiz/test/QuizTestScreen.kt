@@ -11,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -44,7 +42,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bassamalim.hidaya.R
 import bassamalim.hidaya.core.enums.Language
-import bassamalim.hidaya.core.ui.components.MyCard
 import bassamalim.hidaya.core.ui.components.MyScaffold
 import bassamalim.hidaya.core.ui.theme.Negative
 import bassamalim.hidaya.core.ui.theme.Positive
@@ -99,8 +96,6 @@ fun QuizTestScreen(viewModel: QuizTestViewModel) {
                         onClick = { viewModel.onAnswerClick(index) }
                     )
                 }
-
-                if (state.isRevealed) state.description?.let { DescriptionCard(it) }
             }
 
             if (state.isRevealed)
@@ -254,31 +249,6 @@ private fun AnswerOption(
                 color = contentColor
             )
         }
-    }
-}
-
-@Composable
-private fun DescriptionCard(description: String) {
-    val dims = MaterialTheme.dimensions
-
-    MyCard(
-        shape = RoundedCornerShape(dims.radiusLg),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-        ),
-        contentPadding = PaddingValues(dims.spaceLg)
-    ) {
-        Text(
-            text = stringResource(R.string.about_the_answer),
-            style = MaterialTheme.appTypography.label.copy(fontWeight = FontWeight.Bold)
-        )
-
-        Text(
-            text = description,
-            modifier = Modifier.padding(top = dims.spaceXs),
-            style = MaterialTheme.appTypography.body
-        )
     }
 }
 

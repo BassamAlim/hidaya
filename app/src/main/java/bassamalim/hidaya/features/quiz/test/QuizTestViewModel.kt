@@ -92,8 +92,7 @@ class QuizTestViewModel @Inject constructor(
             question = next.question,
             answers = next.answers.map { answer -> answer.text },
             correctIndex = next.answers.indexOfFirst { answer -> answer.isCorrect },
-            chosenIndex = null,
-            description = next.description?.takeIf { d -> d.isNotBlank() }
+            chosenIndex = null
         )}
     }
 

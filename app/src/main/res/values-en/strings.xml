@@ -366,7 +366,6 @@
     <string name="quiz_session">%1$s of %2$s correct this session</string>
     <string name="correct_answer">Correct answer</string>
     <string name="wrong_answer">Wrong answer</string>
-    <string name="about_the_answer">About the answer</string>
     <string name="current_streak">Current streak</string>
     <string name="accuracy">Accuracy</string>
     <string name="verse_guess_points_record">Locate-the-verse points</string>

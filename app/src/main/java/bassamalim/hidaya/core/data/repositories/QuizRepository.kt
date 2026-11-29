@@ -40,7 +40,6 @@ class QuizRepository @Inject constructor(
                 QuizFullQuestion(
                     id = question.id,
                     question = question.question,
-                    description = question.description,
                     type = when (language) {
                         Language.ARABIC -> question.typeAr
                         Language.ENGLISH -> question.typeEn
