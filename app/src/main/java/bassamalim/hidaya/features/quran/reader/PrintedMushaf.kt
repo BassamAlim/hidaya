@@ -17,12 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -43,7 +39,7 @@ import bassamalim.hidaya.core.ui.theme.surah_names
 import java.util.Locale
 
 /*
- * The printed (KFGQPC Madinah) page around its words: the juz and sura above a gold double frame
+ * The printed (KFGQPC Madinah) page around its words: the juz and sura above the page
  * and the page number below it. Sura headers come from KFGQPC's own glyphs and the basmalah from
  * its outlines. Glyph sizes are in ems, measured from the fonts.
  */
@@ -60,7 +56,6 @@ internal fun PrintedPageFrame(
     suraNum: Int,
     content: @Composable () -> Unit
 ) {
-    val frameColor = MaterialTheme.colorScheme.tertiary
     val textColor = MaterialTheme.colorScheme.onSurface
     val labelSize = with(LocalDensity.current) { 20.dp.toSp() }
 
@@ -99,26 +94,8 @@ internal fun PrintedPageFrame(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .drawBehind {
-                        // A thick rule, then a thin one inside it
-                        val thick = 2.dp.toPx()
-                        val thin = 0.8.dp.toPx()
-                        drawRect(
-                            color = frameColor,
-                            topLeft = Offset(thick / 2, thick / 2),
-                            size = Size(size.width - thick, size.height - thick),
-                            style = Stroke(thick)
-                        )
-                        val inset = thick + 3.dp.toPx() + thin / 2
-                        drawRect(
-                            color = frameColor,
-                            topLeft = Offset(inset, inset),
-                            size = Size(size.width - 2 * inset, size.height - 2 * inset),
-                            style = Stroke(thin)
-                        )
-                    }
-                    // The rules take ~6dp, so this leaves ~8dp clear between them and the text
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                    // With the column's 6dp, the same 8dp edge as the plain mushaf view
+                    .padding(horizontal = 2.dp)
             ) {
                 content()
             }

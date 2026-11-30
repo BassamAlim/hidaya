@@ -334,7 +334,7 @@ private fun MushafPage(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            // The printed page's frame already holds the lines off the edges
+            // The printed page's padding already holds the lines off the edges
             .padding(horizontal = if (printedStyle) 0.dp else 8.dp)
             .pointerInput(Unit) { detectTapGestures { onContentTap() } },
         contentAlignment = Alignment.Center
