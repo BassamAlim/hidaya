@@ -19,6 +19,5 @@ data class Remembrance(
     @field:ColumnInfo(name = "id") @field:PrimaryKey val id: Int,
     @field:ColumnInfo(name = "category_id") val categoryId: Int,
     @field:ColumnInfo(name = "name_ar") val nameAr: String?,
-    @field:ColumnInfo(name = "name_en") val nameEn: String?,
-    @field:ColumnInfo(name = "is_favorite") var isFavorite: Int
+    @field:ColumnInfo(name = "name_en") val nameEn: String?
 )

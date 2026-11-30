@@ -2,6 +2,5 @@ package bassamalim.hidaya.core.enums
 
 enum class StartAction {
     STOP_ATHAN,
-    GO_TO_RECITATION,
-    RESET_DATABASE
+    GO_TO_RECITATION
 }

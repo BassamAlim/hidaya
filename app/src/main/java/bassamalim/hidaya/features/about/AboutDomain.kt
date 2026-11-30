@@ -4,13 +4,13 @@ import android.app.Activity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import bassamalim.hidaya.core.Globals
 import bassamalim.hidaya.core.data.dataSources.room.AppDatabase
 import bassamalim.hidaya.core.data.repositories.AppStateRepository
 import bassamalim.hidaya.core.data.repositories.BooksRepository
 import bassamalim.hidaya.core.data.repositories.PrayersRepository
 import bassamalim.hidaya.core.data.repositories.QuranRepository
 import bassamalim.hidaya.core.utils.ActivityUtils
-import bassamalim.hidaya.core.utils.DbUtils
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -28,8 +28,8 @@ class AboutDomain @Inject constructor(
     fun getLastUpdate() = appStateRepository.getLastDailyUpdateMillis()
 
     fun rebuildDatabase(activity: Activity) {
-        DbUtils.resetDB(activity.applicationContext, database)
-
+        database.close()
+        activity.deleteDatabase(Globals.DB_NAME)  // Room copies the asset again on next open
         ActivityUtils.restartApplication(activity)
     }
 

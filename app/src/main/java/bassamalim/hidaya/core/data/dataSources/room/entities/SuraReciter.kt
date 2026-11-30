@@ -8,6 +8,5 @@ import androidx.room.PrimaryKey
 data class SuraReciter(
     @field:ColumnInfo(name = "id") @field:PrimaryKey val id: Int,
     @field:ColumnInfo(name = "name_ar") val nameAr: String,
-    @field:ColumnInfo(name = "name_en") val nameEn: String,
-    @field:ColumnInfo(name = "is_favorite") val isFavorite: Int
+    @field:ColumnInfo(name = "name_en") val nameEn: String
 )

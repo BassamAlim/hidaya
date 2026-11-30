@@ -7,7 +7,6 @@ import bassamalim.hidaya.core.data.dataSources.room.daos.RemembrancesDao
 import bassamalim.hidaya.core.di.ApplicationScope
 import bassamalim.hidaya.core.di.DefaultDispatcher
 import bassamalim.hidaya.core.enums.Language
-import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -34,39 +33,15 @@ class RemembrancesRepository @Inject constructor(
 
     fun observeAllRemembrances() = remembrancesDao.observeAll()
 
-    fun observeFavorites() = remembrancesDao.observeFavorites()
+    fun observeFavorites() = remembrancePreferencesDataSource.getFavorites()
 
     fun observeCategoryRemembrances(categoryId: Int) =
         remembrancesDao.observeCategoryRemembrances(categoryId)
 
     fun setFavorite(id: Int, value: Boolean) {
         scope.launch {
-            withContext(dispatcher) {
-                remembrancesDao.setFavoriteStatus(id = id, value = if (value) 1 else 0)
-            }
-
-            setFavoritesBackup(
-                remembrancesDao.observeFavoriteStatuses().first().mapIndexed { index, isFavorite ->
-                    index to (isFavorite == 1)
-                }.toMap()
-            )
+            remembrancePreferencesDataSource.updateFavorite(id, value)
         }
-    }
-
-    fun setFavorites(favorites: Map<Int, Boolean>) {
-        scope.launch {
-            withContext(dispatcher) {
-                favorites.forEach { (id, value) ->
-                    remembrancesDao.setFavoriteStatus(id = id, value = if (value) 1 else 0)
-                }
-            }
-        }
-    }
-
-    fun getFavoritesBackup() = remembrancePreferencesDataSource.getFavorites()
-
-    private suspend fun setFavoritesBackup(favorites: Map<Int, Boolean>) {
-        remembrancePreferencesDataSource.updateFavorites(favorites.toPersistentMap())
     }
 
     suspend fun getRemembranceName(id: Int, language: Language) = withContext(dispatcher) {

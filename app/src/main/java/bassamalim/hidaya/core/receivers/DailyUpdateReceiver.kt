@@ -52,8 +52,6 @@ class DailyUpdateReceiver : BroadcastReceiver() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         scope.launch {
             try {
-                // No DB revival here: deleting the file under the app's open Room instance
-                // corrupts it. The next app launch checks and revives (DbRecoveryHelper).
                 val now = ZonedDateTime.now()
                 if ((intent.action == "daily" && notUpdatedToday(now)) || intent.action == "boot") {
                     val location = locationRepository.getLocation().first() ?: return@launch

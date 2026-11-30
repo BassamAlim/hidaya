@@ -4,17 +4,12 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
-import bassamalim.hidaya.core.enums.StartAction
 
 object ActivityUtils {
 
     fun restartApplication(activity: Activity) {
         val intent = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
-        activity.startActivity(
-            Intent.makeRestartActivityTask(intent?.component).apply {
-                action = StartAction.RESET_DATABASE.name
-            }
-        )
+        activity.startActivity(Intent.makeRestartActivityTask(intent?.component))
         Runtime.getRuntime().exit(0)
     }
 

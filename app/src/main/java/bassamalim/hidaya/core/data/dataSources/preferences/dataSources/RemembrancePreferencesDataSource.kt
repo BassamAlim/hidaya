@@ -28,6 +28,11 @@ class RemembrancePreferencesDataSource(
             preferences.copy(favorites = favorites)
         }
     }
+    suspend fun updateFavorite(id: Int, isFavorite: Boolean) {
+        dataStore.updateData { preferences ->
+            preferences.copy(favorites = preferences.favorites.put(id, isFavorite))
+        }
+    }
 
     fun getRepetitions() = flow.map { it.repetitions to it.repetitionsEpochDay }
     suspend fun updateRepetition(passageId: Int, count: Int, epochDay: Long) {

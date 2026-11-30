@@ -68,12 +68,6 @@ class AppStateRepository @Inject constructor(
         }
     }
 
-    fun getLastDbVersion() = appStatePreferencesDataSource.getLastDBVersion()
-
-    suspend fun setLastDbVersion(version: Int) {
-        appStatePreferencesDataSource.updateLastDBVersion(version)
-    }
-
     fun getSources(): List<Source> {
         val titles = resources.getStringArray(R.array.source_titles)
         val sourceNames = resources.getStringArray(R.array.sources)

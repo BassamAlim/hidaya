@@ -30,6 +30,11 @@ class QuranPreferencesDataSource(
             preferences.copy(suraFavorites = favorites)
         }
     }
+    suspend fun updateSuraFavorite(id: Int, isFavorite: Boolean) {
+        dataStore.updateData { preferences ->
+            preferences.copy(suraFavorites = preferences.suraFavorites.put(id, isFavorite))
+        }
+    }
 
     fun getViewType() = flow.map { it.viewType }
     suspend fun updateViewType(viewType: QuranViewType) {

@@ -30,6 +30,11 @@ class RecitationsPreferencesDataSource(
             preferences.copy(reciterFavorites = favorites)
         }
     }
+    suspend fun updateReciterFavorite(id: Int, isFavorite: Boolean) {
+        dataStore.updateData { preferences ->
+            preferences.copy(reciterFavorites = preferences.reciterFavorites.put(id, isFavorite))
+        }
+    }
 
     fun getNarrationSelections() = flow.map { it.narrationSelections }
     suspend fun updateNarrationSelections(selections: PersistentMap<String, Boolean>) {

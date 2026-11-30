@@ -12,9 +12,7 @@ import javax.inject.Inject
 
 data class StartActionResult(val overrideDestination: Screen? = null)
 
-class StartActionHandler @Inject constructor(
-    private val dbRecoveryHelper: DbRecoveryHelper,
-) {
+class StartActionHandler @Inject constructor() {
 
     suspend fun handle(activity: Activity, intent: Intent): StartActionResult {
         val action = intent.action
@@ -37,9 +35,6 @@ class StartActionHandler @Inject constructor(
                     else {
                         Log.w(Globals.TAG, "Media ID not found for recitation")
                     }
-                }
-                StartAction.RESET_DATABASE -> {
-                    dbRecoveryHelper.restoreData()
                 }
             }
         } catch (e: IllegalArgumentException) {

@@ -2,6 +2,7 @@ package bassamalim.hidaya.core.data.dataSources.room
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import bassamalim.hidaya.core.Globals
 import bassamalim.hidaya.core.data.dataSources.room.daos.BooksDao
 import bassamalim.hidaya.core.data.dataSources.room.daos.CitiesDao
 import bassamalim.hidaya.core.data.dataSources.room.daos.CountriesDao
@@ -48,7 +49,7 @@ import bassamalim.hidaya.core.data.dataSources.room.entities.VerseReciter
         VerseReciter::class,
         Verse::class
     ],
-    version = 1
+    version = Globals.DB_VERSION
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun booksDao(): BooksDao
