@@ -197,6 +197,8 @@
     <string name="compass_calibration">Compass calibration</string>
     <string name="previous_prayer">Previous Prayer</string>
     <string name="next_prayer">Upcoming Prayer</string>
+    <string name="printed_mushaf">Printed mushaf letterforms</string>
+    <string name="printed_mushaf_description">Each page\'s letters exactly as printed, in the King Fahd Complex fonts. Mostly for those who memorize a page by its look</string>
     <string name="printed_mushaf_download">Download pages (about 200 MB)</string>
     <string name="printed_mushaf_progress">Downloading: %1$s of %2$s</string>
     <string name="printed_mushaf_credit">Fonts by King Fahd Glorious Quran Printing Complex</string>

@@ -65,28 +65,48 @@ fun QuranSettingsDialog(viewModel: QuranSettingsViewModel) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                // Two per row, so the names have room
-                val viewTypes = QuranViewType.entries
-                val viewTypeNames = stringArrayResource(R.array.quran_view_type_entries)
-                for (row in viewTypes.indices.chunked(2)) {
-                    HorizontalRadioGroup(
-                        selection = state.viewType,
-                        items = row.map { viewTypes[it] },
-                        entries = row.map { viewTypeNames[it] }.toTypedArray(),
-                        onSelect = viewModel::onViewTypeChange
-                    )
-                }
+                // Printed is the page mode in the printed fonts, so it's a switch under the page
+                // option rather than an option of its own
+                val viewTypes = listOf(QuranViewType.MUSHAF, QuranViewType.PAGE, QuranViewType.LIST)
+                val isPrinted = state.viewType == QuranViewType.PRINTED
+                val shownViewType = if (isPrinted) QuranViewType.MUSHAF else state.viewType
+                HorizontalRadioGroup(
+                    selection = shownViewType,
+                    items = viewTypes,
+                    entries = stringArrayResource(R.array.quran_view_type_entries),
+                    // Tapping page again would otherwise turn printed off
+                    onSelect = { if (it != shownViewType) viewModel.onViewTypeChange(it) }
+                )
 
                 MyText(
                     text = stringArrayResource(R.array.quran_view_type_descriptions)[
-                        state.viewType.ordinal
+                        viewTypes.indexOf(shownViewType)
                     ],
                     modifier = Modifier.padding(horizontal = 16.dp),
                     fontSize = 15.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                if (state.viewType == QuranViewType.PRINTED) {
+                if (shownViewType == QuranViewType.MUSHAF) {
+                    SwitchSetting(
+                        title = stringResource(R.string.printed_mushaf),
+                        isOn = isPrinted,
+                        onSwitch = { isOn ->
+                            viewModel.onViewTypeChange(
+                                if (isOn) QuranViewType.PRINTED else QuranViewType.MUSHAF
+                            )
+                        }
+                    )
+
+                    MyText(
+                        text = stringResource(R.string.printed_mushaf_description),
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        fontSize = 15.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                if (isPrinted) {
                     PrintedMushafDownload(
                         downloadedPages = state.fontPagesDownloaded,
                         isDownloading = state.isFontsDownloading,

@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 data class QuranPreferences(
     @Serializable(with = IntBooleanPersistentMapSerializer::class)
     val suraFavorites: PersistentMap<Int, Boolean> = persistentMapOf(),
-    val viewType: QuranViewType = QuranViewType.PAGE,
+    val viewType: QuranViewType = QuranViewType.MUSHAF,
     val textSize: Float = 30f,
     val keepScreenOn: Boolean = false,
     val bookmarks: QuranBookmarks = QuranBookmarks(),
