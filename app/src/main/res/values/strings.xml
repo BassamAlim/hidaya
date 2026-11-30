@@ -203,6 +203,8 @@
     <string name="compass_calibration">معايرة الجهاز</string>
     <string name="previous_prayer">الصلاة السابقة</string>
     <string name="next_prayer">الصلاة القادمة</string>
+    <string name="printed_mushaf">خط المصحف المطبوع</string>
+    <string name="printed_mushaf_description">حروف الصفحات كما طُبعت تمامًا بخطوط مجمع الملك فهد، وتفيد خاصةً من يحفظ الصفحة بصورتها</string>
     <string name="printed_mushaf_download">تنزيل الصفحات (حوالي ٢٠٠ ميجابايت)</string>
     <string name="printed_mushaf_progress">جاري التنزيل: %1$s من %2$s</string>
     <string name="printed_mushaf_credit">خطوط مجمع الملك فهد لطباعة المصحف الشريف</string>

@@ -12,6 +12,5 @@ data class Sura(
     @field:ColumnInfo(name = "plain_name_ar") val plainNameAr: String,
     @field:ColumnInfo(name = "plain_name_en") val plainNameEn: String?,
     @field:ColumnInfo(name = "revelation") val revelation: Int,
-    @field:ColumnInfo(name = "start_page") val startPage: Int,
-    @field:ColumnInfo(name = "is_favorite") val isFavorite: Int
+    @field:ColumnInfo(name = "start_page") val startPage: Int
 )

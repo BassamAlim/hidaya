@@ -25,7 +25,6 @@ import bassamalim.hidaya.core.nav.Navigation
 import bassamalim.hidaya.core.nav.screenFromJson
 import bassamalim.hidaya.core.nav.Screen
 import bassamalim.hidaya.core.nav.Navigator
-import bassamalim.hidaya.core.startup.DbRecoveryHelper
 import bassamalim.hidaya.core.startup.LocationStartupHelper
 import bassamalim.hidaya.core.startup.PermissionsHelper
 import bassamalim.hidaya.core.startup.PostLaunchInitializer
@@ -47,7 +46,6 @@ class Activity : AppCompatActivity() {
     @Inject lateinit var appSettingsRepository: AppSettingsRepository
     @Inject lateinit var appStateRepository: AppStateRepository
     @Inject lateinit var navigator: Navigator
-    @Inject lateinit var dbRecoveryHelper: DbRecoveryHelper
     @Inject lateinit var startActionHandler: StartActionHandler
     @Inject lateinit var themeApplier: ThemeApplier
     @Inject lateinit var locationStartupHelper: LocationStartupHelper
@@ -90,8 +88,6 @@ class Activity : AppCompatActivity() {
 
         val isLaunch = savedInstanceState == null
         startDestination = intent.getStringExtra("start_route")?.let(::screenFromJson)
-
-        if (isLaunch) dbRecoveryHelper.testAndReviveIfNeeded(this)
 
         initializeUserSettings()
 

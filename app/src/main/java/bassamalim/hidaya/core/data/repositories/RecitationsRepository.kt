@@ -29,7 +29,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -96,37 +96,25 @@ class RecitationsRepository @Inject constructor(
     }
 
     fun observeAllSuraReciters(language: Language) =
-        suraRecitersDao.observeAll().map {
-            it.map { reciter ->
+        combine(
+            suraRecitersDao.observeAll(),
+            recitationsPreferencesDataSource.getReciterFavorites()
+        ) { reciters, favorites ->
+            reciters.map { reciter ->
                 Reciter(
                     id = reciter.id,
                     name = when (language) {
                         Language.ARABIC -> reciter.nameAr
                         Language.ENGLISH -> reciter.nameEn
                     },
-                    isFavorite = reciter.isFavorite != 0
+                    isFavorite = favorites[reciter.id] == true
                 )
             }
         }
 
-    private fun getReciterFavoriteStatuses() = suraRecitersDao.observeFavoriteStatuses().map {
-        it.map { (id, isFavorite) -> id to (isFavorite == 1) }.toMap()
-    }
-
     fun setReciterFavorite(reciterId: Int, isFavorite: Boolean) {
         scope.launch {
-            withContext(dispatcher) {
-                suraRecitersDao.setFavoriteStatus(id = reciterId, value = if (isFavorite) 1 else 0)
-                updateReciterFavoritesBackup(getReciterFavoriteStatuses().first())
-            }
-        }
-    }
-
-    fun setReciterFavorites(favorites: Map<Int, Boolean>) {
-        scope.launch {
-            favorites.map { (id, isFavorite) ->
-                setReciterFavorite(id, isFavorite)
-            }
+            recitationsPreferencesDataSource.updateReciterFavorite(reciterId, isFavorite)
         }
     }
 
@@ -142,12 +130,6 @@ class RecitationsRepository @Inject constructor(
             Language.ARABIC -> suraRecitersDao.getNamesAr()
             Language.ENGLISH -> suraRecitersDao.getNamesEn()
         }
-    }
-
-    fun getReciterFavoritesBackup() = recitationsPreferencesDataSource.getReciterFavorites()
-
-    private suspend fun updateReciterFavoritesBackup(favorites: Map<Int, Boolean>) {
-        recitationsPreferencesDataSource.updateReciterFavorites(favorites.toPersistentMap())
     }
 
     suspend fun getAllNarrations(language: Language) = withContext(dispatcher) {

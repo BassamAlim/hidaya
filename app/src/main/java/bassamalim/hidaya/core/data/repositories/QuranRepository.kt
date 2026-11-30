@@ -7,10 +7,9 @@ import bassamalim.hidaya.core.di.DefaultDispatcher
 import bassamalim.hidaya.core.enums.Language
 import bassamalim.hidaya.core.enums.QuranViewType
 import bassamalim.hidaya.core.models.Sura
-import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -21,8 +20,11 @@ class QuranRepository @Inject constructor(
     @DefaultDispatcher private val dispatcher: CoroutineDispatcher
 ) {
 
-    fun observeAllSuras(language: Language) = surasDao.observeAll().map {
-        it.map { sura ->
+    fun observeAllSuras(language: Language) = combine(
+        surasDao.observeAll(),
+        quranPreferencesDataSource.getSuraFavorites()
+    ) { suras, favorites ->
+        suras.map { sura ->
             Sura(
                 id = sura.id,
                 decoratedName = when (language) {
@@ -34,7 +36,7 @@ class QuranRepository @Inject constructor(
                     Language.ENGLISH -> sura.plainNameEn?: sura.plainNameAr
                 },
                 revelation = sura.revelation,
-                isFavorite = sura.isFavorite == 1
+                isFavorite = favorites[sura.id] == true
             )
         }
     }
@@ -51,22 +53,7 @@ class QuranRepository @Inject constructor(
     }
 
     suspend fun setSuraFavoriteStatus(suraId: Int, isFavorite: Boolean) {
-        withContext(dispatcher) {
-            surasDao.setFavoriteStatus(suraId, if (isFavorite) 1 else 0)
-        }
-        setSuraFavoritesBackup(
-            surasDao.observeIsFavorites().first().mapIndexed { index, value ->
-                index + 1 to (value == 1)
-            }.toMap()
-        )
-    }
-
-    suspend fun setSuraFavorites(map: Map<Int, Boolean>) {
-        withContext(dispatcher) {
-            map.forEach { (suraId, isFavorite) ->
-                surasDao.setFavoriteStatus(suraId, if (isFavorite) 1 else 0)
-            }
-        }
+        quranPreferencesDataSource.updateSuraFavorite(suraId, isFavorite)
     }
 
     suspend fun getSuraPageNum(suraId: Int) = withContext(dispatcher) {
@@ -85,12 +72,6 @@ class QuranRepository @Inject constructor(
         versesDao.getVerse(id)
     }
     
-    fun getSuraFavoritesBackup() = quranPreferencesDataSource.getSuraFavorites()
-
-    private suspend fun setSuraFavoritesBackup(suraFavorites: Map<Int, Boolean>) {
-        quranPreferencesDataSource.updateSuraFavorites(suraFavorites.toPersistentMap())
-    }
-
     fun getViewType() = quranPreferencesDataSource.getViewType()
 
     suspend fun setViewType(viewType: QuranViewType) {

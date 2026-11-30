@@ -1,6 +1,6 @@
 package bassamalim.hidaya.core.enums
 
-/** In the order the settings list them, from plain text to the printed page. */
+/** Settings list MUSHAF, PAGE and LIST, with PRINTED as a switch under MUSHAF. */
 enum class QuranViewType {
     LIST,
     PAGE,

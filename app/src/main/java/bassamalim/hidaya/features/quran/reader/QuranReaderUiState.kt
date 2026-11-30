@@ -13,7 +13,7 @@ data class QuranReaderUiState(
     val pageVerses: List<Verse> = emptyList(),
     val trackedVerseId: Int = -1,
     val selectedVerse: Verse? = null,
-    val viewType: QuranViewType = QuranViewType.PAGE,
+    val viewType: QuranViewType = QuranViewType.MUSHAF,
     val textSize: Float = 15f,
     val keepScreenOn: Boolean = false,
     val playerState: PlaybackStatus = PlaybackStatus.STOPPED,

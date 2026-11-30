@@ -43,11 +43,4 @@ class AppStatePreferencesDataSource(
         }
     }
 
-    fun getLastDBVersion() = flow.map { it.lastDBVersion }
-    suspend fun updateLastDBVersion(version: Int) {
-        dataStore.updateData { preferences ->
-            preferences.copy(lastDBVersion = version)
-        }
-    }
-
 }

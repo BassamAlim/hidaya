@@ -8,7 +8,7 @@ import bassamalim.hidaya.core.helpers.Searcher
 import bassamalim.hidaya.core.models.AnalyticsEvent
 import bassamalim.hidaya.core.utils.LangUtils
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -24,14 +24,19 @@ class RemembrancesMenuDomain @Inject constructor(
 
     fun getRemembrances(menuType: MenuType, categoryId: Int): Flow<List<RemembrancesItem>> {
         val remembrancesFlow = when (menuType) {
-            MenuType.ALL, MenuType.DOWNLOADED -> remembrancesRepository.observeAllRemembrances()
-            MenuType.FAVORITES -> remembrancesRepository.observeFavorites()
+            MenuType.ALL, MenuType.DOWNLOADED, MenuType.FAVORITES ->
+                remembrancesRepository.observeAllRemembrances()
             MenuType.CUSTOM -> remembrancesRepository.observeCategoryRemembrances(categoryId)
         }
 
         val language = getLanguage()
-        return remembrancesFlow.map { remembrances ->
-            remembrances.map { remembrance ->
+        return combine(
+            remembrancesFlow,
+            remembrancesRepository.observeFavorites()
+        ) { remembrances, favorites ->
+            remembrances.filter {
+                menuType != MenuType.FAVORITES || favorites[it.id] == true
+            }.map { remembrance ->
                 RemembrancesItem(
                     id = remembrance.id,
                     categoryId = remembrance.categoryId,
@@ -39,7 +44,7 @@ class RemembrancesMenuDomain @Inject constructor(
                         Language.ARABIC -> remembrance.nameAr!!
                         Language.ENGLISH -> remembrance.nameEn!!
                     },
-                    isFavorite = remembrance.isFavorite == 1
+                    isFavorite = favorites[remembrance.id] == true
                 )
             }
         }

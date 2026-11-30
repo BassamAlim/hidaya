@@ -36,6 +36,7 @@ import bassamalim.hidaya.core.data.dataSources.preferences.serializers.Recitatio
 import bassamalim.hidaya.core.data.dataSources.preferences.serializers.RemembrancesPreferencesSerializer
 import bassamalim.hidaya.core.data.dataSources.preferences.serializers.UserPreferencesSerializer
 import bassamalim.hidaya.core.data.dataSources.room.AppDatabase
+import bassamalim.hidaya.core.data.dataSources.room.LegacyFavoritesImport
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -188,12 +189,29 @@ object DataSourceModule {
         )
 
     @Provides @Singleton
-    fun provideDatabase(@ApplicationContext context: Context) =
-        Room.databaseBuilder(
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+        quranPreferences: QuranPreferencesDataSource,
+        recitationsPreferences: RecitationsPreferencesDataSource,
+        remembrancePreferences: RemembrancePreferencesDataSource
+    ): AppDatabase {
+        LegacyFavoritesImport.run(
+            context = context,
+            quranPreferences = quranPreferences,
+            recitationsPreferences = recitationsPreferences,
+            remembrancePreferences = remembrancePreferences
+        )
+        // The DB is read-only content. When its version changes Room swaps in the new asset
+        // on whichever process opens it first, so the asset's user_version must match.
+        return Room.databaseBuilder(
             context = context.applicationContext,
             klass = AppDatabase::class.java,
             name = Globals.DB_NAME
-        ).createFromAsset("databases/HidayaDB.db").build()
+        )
+            .createFromAsset("databases/HidayaDB.db")
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
+    }
 
     @Provides
     fun provideBooksDao(database: AppDatabase) = database.booksDao()

@@ -28,9 +28,6 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import bassamalim.hidaya.R
-import bassamalim.hidaya.core.data.repositories.AppSettingsRepository
-import bassamalim.hidaya.core.data.repositories.LocationRepository
-import bassamalim.hidaya.core.data.repositories.PrayersRepository
 import bassamalim.hidaya.core.enums.Prayer
 import bassamalim.hidaya.core.models.Location
 import bassamalim.hidaya.core.models.PrayerTimeCalculatorSettings
@@ -42,7 +39,6 @@ import bassamalim.hidaya.core.utils.PrayerTimeUtils
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.util.Locale
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -60,14 +56,17 @@ private data class Schedule(
     val athans: List<Pair<Prayer, ZonedDateTime>>
 )
 
-class NextPrayerWidget(
-    private val appSettingsRepository: AppSettingsRepository,
-    private val prayersRepository: PrayersRepository,
-    private val locationRepository: LocationRepository,
-    private val dispatcher: CoroutineDispatcher
-) : GlanceAppWidget() {
+class NextPrayerWidget : GlanceAppWidget() {
+
+    // Set first thing in provideGlance, the only way in to everything that reads these
+    private lateinit var dependencies: WidgetDependencies
+    private val appSettingsRepository get() = dependencies.appSettingsRepository()
+    private val prayersRepository get() = dependencies.prayersRepository()
+    private val locationRepository get() = dependencies.locationRepository()
+    private val dispatcher get() = dependencies.dispatcher()
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        dependencies = WidgetDependencies.from(context)
         val seenRefresh = widgetRefreshes.value
         val initial = loadSnapshot(context)
         NextPrayerWidgetReceiver.scheduleNextMinute(context)
