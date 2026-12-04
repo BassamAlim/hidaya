@@ -131,7 +131,7 @@ class QuranPageBuilder(
             }
             val text = if (printed) verse.qcfV2Text else verse.mushafText
             text.split('\n').forEachIndexed { i, segment ->
-                segment.split(' ').mapTo(lineWords.getOrPut(verse.startLineNum + i) { mutableListOf() }) {
+                segment.split(' ').filter { it.isNotEmpty() }.mapTo(lineWords.getOrPut(verse.startLineNum + i) { mutableListOf() }) {
                     buildAnnotatedString {
                         pushStringAnnotation(tag = verse.id.toString(), annotation = verse.id.toString())
                         withStyle(SpanStyle(color = color)) { append(it) }

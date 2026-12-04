@@ -1,17 +1,16 @@
 package bassamalim.hidaya.features.quran.reader
 
+import android.graphics.Typeface
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
@@ -32,9 +31,12 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,9 +44,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextMotion
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -57,6 +60,7 @@ import bassamalim.hidaya.core.ui.components.MyHorizontalDivider
 import bassamalim.hidaya.core.ui.components.MyText
 import bassamalim.hidaya.core.ui.theme.hafs_smart
 import bassamalim.hidaya.core.ui.theme.uthmanic_hafs
+import kotlin.math.roundToInt
 
 @Composable
 internal fun PageContent(
@@ -313,7 +317,8 @@ private fun PageViewScreen(
 
 /**
  * The page as printed: fixed line slots sharing the height, one font size for the page (the
- * largest at which its widest line fits), and each line's words spread across the full width.
+ * largest at which no two words' ink can meet, see [MushafPageLayout]), and each line's words
+ * spread across the full width.
  */
 @Composable
 private fun MushafPage(
@@ -325,100 +330,144 @@ private fun MushafPage(
     onSuraHeaderGloballyPositioned: (Int, Boolean, LayoutCoordinates) -> Unit,
     onContentTap: () -> Unit
 ) {
-    val textMeasurer = rememberTextMeasurer()
     val textColor = MaterialTheme.colorScheme.onSurface
     // Some QCF page fonts carry broken TrueType hinting that tears glyphs apart (page 5's
     // "لهم" draws as a blob). Linear text, which is what Animated turns on, draws them unhinted.
     val textMotion = if (printedStyle) TextMotion.Animated else TextMotion.Static
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            // The printed page's padding already holds the lines off the edges
-            .padding(horizontal = if (printedStyle) 0.dp else 8.dp)
-            .pointerInput(Unit) { detectTapGestures { onContentTap() } },
-        contentAlignment = Alignment.Center
-    ) {
-        val lineHeight = maxHeight / QuranPageBuilder.MUSHAF_LINES
-        val density = LocalDensity.current
-        val fontSize = remember(lines, fontFamily, constraints, density) {
-            // Width grows linearly with font size, so measuring each line once at 100sp is enough
-            val referenceStyle = TextStyle(fontFamily = fontFamily, fontSize = 100.sp, textMotion = textMotion)
-            val widestLine = lines.filterIsInstance<MushafLineSection>().maxOfOrNull { line ->
-                textMeasurer.measure(
-                    text = line.words.joinToString(" ") { it.text },
-                    style = referenceStyle,
-                    softWrap = false
-                ).size.width
-            } ?: 1
-            val widthFit = 100f * constraints.maxWidth / widestLine * 0.97f
-            // ponytail: height ratio eyeballed for the KFGQPC font, tune if lines touch
-            val heightFit = with(density) { (lineHeight * 0.55f).toSp().value }
-            minOf(widthFit, heightFit).sp
-        }
-        val wordStyle = TextStyle(
-            fontFamily = fontFamily,
-            fontSize = fontSize,
-            color = textColor,
-            textMotion = textMotion
-        )
+    // The page fits its lines to the screen, so the system font size has no say. It would also
+    // scale sp non-linearly, so pixel sizes measured at one size would be off at another.
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                // The printed page's padding already holds the lines off the edges
+                .padding(horizontal = if (printedStyle) 0.dp else 8.dp)
+                .pointerInput(Unit) { detectTapGestures { onContentTap() } },
+            contentAlignment = Alignment.Center
+        ) {
+            val lineHeight = maxHeight / QuranPageBuilder.MUSHAF_LINES
+            val fontFamilyResolver = LocalFontFamilyResolver.current
+            val layout = remember(lines, fontFamily, printedStyle, constraints, density) {
+                MushafPageLayout.measure(
+                    lines = lines,
+                    typeface = fontFamilyResolver.resolve(fontFamily).value as? Typeface
+                        ?: Typeface.DEFAULT,
+                    linearText = printedStyle,
+                    widthPx = constraints.maxWidth.toFloat(),
+                    lineHeightPx = constraints.maxHeight.toFloat() / QuranPageBuilder.MUSHAF_LINES
+                )
+            }
+            // With the font scale at 1, an sp is a dp
+            val fontSize = (layout.fontSizePx / density.density).sp
+            val wordStyle = TextStyle(
+                fontFamily = fontFamily,
+                fontSize = fontSize,
+                color = textColor,
+                textMotion = textMotion
+            )
 
-        // Mushaf lines read right to left whatever the app language
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                for (line in lines) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(lineHeight),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        when (line) {
-                            is MushafLineSection -> Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .wrapContentHeight(unbounded = true),
-                                horizontalArrangement =
-                                    if (!line.isCentered) Arrangement.SpaceBetween
-                                    else Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                for (word in line.words) {
-                                    MushafWord(
-                                        word = word,
-                                        style = wordStyle,
-                                        onVersePointerInput = onVersePointerInput
+            // Mushaf lines read right to left whatever the app language
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    lines.forEachIndexed { lineIdx, line ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(lineHeight),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            when (line) {
+                                is MushafLineSection -> MushafLine(
+                                    words = line.words,
+                                    inks = layout.lineInks.getValue(lineIdx),
+                                    gap = if (line.isCentered) layout.centeredGap else null,
+                                    baseline = layout.baseline,
+                                    style = wordStyle,
+                                    onVersePointerInput = onVersePointerInput
+                                )
+                                is SuraHeaderSection ->
+                                    if (printedStyle) PrintedSuraHeader(
+                                        suraNum = line.suraNum,
+                                        suraName = line.suraName,
+                                        height = lineHeight,
+                                        isCurrentPage = isCurrentPage,
+                                        onGloballyPositioned = onSuraHeaderGloballyPositioned
                                     )
-                                }
+                                    else SuraHeader(
+                                        suraNum = line.suraNum,
+                                        suraName = line.suraName,
+                                        isCurrentPage = isCurrentPage,
+                                        textSize = fontSize.value.toInt(),
+                                        height = lineHeight,
+                                        onGloballyPositioned = onSuraHeaderGloballyPositioned
+                                    )
+                                is BasmalahSection ->
+                                    if (printedStyle) PrintedBasmalah(
+                                        height = lineHeight,
+                                        contentDescription = stringResource(R.string.basmalah)
+                                    )
+                                    else Basmalah(
+                                        textSize = fontSize.value.toInt(),
+                                        height = lineHeight
+                                    )
                             }
-                            is SuraHeaderSection ->
-                                if (printedStyle) PrintedSuraHeader(
-                                    suraNum = line.suraNum,
-                                    suraName = line.suraName,
-                                    height = lineHeight,
-                                    isCurrentPage = isCurrentPage,
-                                    onGloballyPositioned = onSuraHeaderGloballyPositioned
-                                )
-                                else SuraHeader(
-                                    suraNum = line.suraNum,
-                                    suraName = line.suraName,
-                                    isCurrentPage = isCurrentPage,
-                                    textSize = fontSize.value.toInt(),
-                                    height = lineHeight,
-                                    onGloballyPositioned = onSuraHeaderGloballyPositioned
-                                )
-                            is BasmalahSection ->
-                                if (printedStyle) PrintedBasmalah(
-                                    height = lineHeight,
-                                    contentDescription = stringResource(R.string.basmalah)
-                                )
-                                else Basmalah(
-                                    textSize = fontSize.value.toInt(),
-                                    height = lineHeight
-                                )
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * One line's words, placed by their ink: justified lines spread the space left between the words'
+ * ink evenly, which [MushafPageLayout] leaves at least its least gap; centered ones take [gap].
+ */
+@Composable
+private fun MushafLine(
+    words: List<AnnotatedString>,
+    inks: List<WordInk>,
+    gap: Float?,
+    baseline: Float,
+    style: TextStyle,
+    onVersePointerInput: (PointerInputScope, TextLayoutResult?, AnnotatedString) -> Unit
+) {
+    Layout(
+        content = {
+            for (word in words) {
+                MushafWord(
+                    word = word,
+                    style = style,
+                    onVersePointerInput = onVersePointerInput
+                )
+            }
+        },
+        modifier = Modifier.fillMaxSize()
+    ) { measurables, constraints ->
+        // Unconstrained, so no word is ever squeezed into less than its own width
+        val placeables = measurables.map { it.measure(Constraints()) }
+        val width = constraints.maxWidth.toFloat()
+        val inkWidth = inks.sumOf { it.width.toDouble() }.toFloat()
+        val gaps = (inks.size - 1).coerceAtLeast(1)
+        val wordGap = minOf(gap ?: Float.MAX_VALUE, (width - inkWidth) / gaps)
+        val lineWidth = inkWidth + wordGap * (inks.size - 1)
+
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            // Reading order runs right to left; place() takes these as they are, not mirrored
+            var inkEnd = width - (width - lineWidth) / 2f
+            placeables.forEachIndexed { i, placeable ->
+                val ink = inks[i]
+                // A box can be a pixel wider than its word's advance, and which side the word
+                // sits on depends on the font's text direction, so it is taken as centered
+                val origin = (placeable.width - ink.advance) / 2f
+                val x = inkEnd - origin - ink.right
+                placeable.place(
+                    x = x.roundToInt(),
+                    y = (baseline - placeable[FirstBaseline]).roundToInt()
+                )
+                inkEnd = x + origin + ink.left - wordGap
             }
         }
     }
