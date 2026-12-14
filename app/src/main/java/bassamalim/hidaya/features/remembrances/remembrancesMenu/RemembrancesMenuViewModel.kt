@@ -61,22 +61,13 @@ class RemembrancesMenuViewModel @Inject constructor(
         }
     }
 
-    private suspend fun getFilteredRemembrances(
+    // Every list is shown in English mode too: passages without English are read in Arabic
+    private fun getFilteredRemembrances(
         remembrances: List<RemembrancesItem>
-    ): List<RemembrancesItem> {
-        val items = remembrances.filter { remembrance ->
-            !(language == Language.ENGLISH && !hasEn(remembrance.id))
-        }
-        return domain.getSearchResults(
-            query = _uiState.value.searchText,
-            items = items
-        )
-    }
-
-    private suspend fun hasEn(remembranceId: Int): Boolean {
-        val remembrancePassages = domain.getRemembrancePassages(remembranceId)
-        return remembrancePassages.any { it.textEn != null && it.textEn.length > 1 }
-    }
+    ): List<RemembrancesItem> = domain.getSearchResults(
+        query = _uiState.value.searchText,
+        items = remembrances
+    )
 
     fun onFavoriteCLick(item: RemembrancesItem) {
         viewModelScope.launch {

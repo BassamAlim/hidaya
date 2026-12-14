@@ -30,5 +30,6 @@ data class RemembrancePassage(
     @field:ColumnInfo(name = "virtue_ar") val virtueAr: String?,
     @field:ColumnInfo(name = "virtue_en") val virtueEn: String?,
     @field:ColumnInfo(name = "reference_ar") val referenceAr: String?,
-    @field:ColumnInfo(name = "reference_en") val referenceEn: String?
+    @field:ColumnInfo(name = "reference_en") val referenceEn: String?,
+    @field:ColumnInfo(name = "source_url") val sourceUrl: String?
 )
