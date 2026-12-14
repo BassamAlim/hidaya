@@ -58,10 +58,9 @@ class RemembranceReaderViewModel @Inject constructor(
     private suspend fun getItems(): List<RemembrancePassage> {
         val remembrancePassages = domain.getRemembrancePassages(id)
         val repetitions = domain.getTodayRepetitions()
-        return remembrancePassages.filter {
-            !(language == Language.ENGLISH && it.textEn.isNullOrEmpty())
-        }.map { passage ->
-            when (language) {
+        return remembrancePassages.map { passage ->
+            // Passages with no English (Dorar's text is Arabic only) are shown in Arabic
+            when (if (passage.textEn.isNullOrEmpty()) Language.ARABIC else language) {
                 Language.ARABIC -> {
                     val total = passage.repetitionAr.toIntOrNull()
                     val current = total?.let { (repetitions[passage.id] ?: 0).coerceAtMost(it) }
@@ -72,6 +71,7 @@ class RemembranceReaderViewModel @Inject constructor(
                         text = passage.textAr!!,
                         virtue = passage.virtueAr,
                         reference = passage.referenceAr,
+                        sourceUrl = passage.sourceUrl,
                         repetitionText = translateNums(
                             string =
                                 if (total != null) "$current/$total"
@@ -97,6 +97,7 @@ class RemembranceReaderViewModel @Inject constructor(
                         translation = passage.textEnTranslation,
                         virtue = passage.virtueEn,
                         reference = passage.referenceEn,
+                        sourceUrl = passage.sourceUrl,
                         repetitionText = translateNums(
                             string =
                                 if (total != null) "$current/$total"

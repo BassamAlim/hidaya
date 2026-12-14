@@ -7,6 +7,7 @@ data class RemembrancePassage(
     val translation: String? = null,
     val virtue: String?,
     val reference: String?,
+    val sourceUrl: String? = null,
     val repetitionText: String,
     val repetitionTotal: Int? = null,
     val repetitionCurrent: Int? = null,

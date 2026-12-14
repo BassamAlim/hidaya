@@ -41,7 +41,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
+import bassamalim.hidaya.core.ui.theme.uthmanic_hafs
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -138,13 +141,17 @@ private fun PassageCard(
                 )
             }
 
-            // The words being recited: full contrast, since this is what the user reads most
+            // The words being recited: full contrast, since this is what the user reads most.
+            // Quranic text carries Uthmani marks the app font lacks, so it gets the mushaf font
             Text(
                 text = passage.text,
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.appTypography.body.copy(
                     fontSize = fontSize.sp,
-                    lineHeight = (fontSize * LINE_HEIGHT_RATIO).sp
+                    lineHeight = (fontSize * LINE_HEIGHT_RATIO).sp,
+                    fontFamily =
+                        if (passage.text.any { it in '\u06D6'..'\u06ED' }) uthmanic_hafs
+                        else MaterialTheme.appTypography.body.fontFamily
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
@@ -175,7 +182,8 @@ private fun PassageCard(
                     onClick = onRepetitionClick
                 )
 
-                if (passage.isVirtueAvailable || passage.isReferenceAvailable) {
+                if (passage.isVirtueAvailable || passage.isReferenceAvailable
+                    || passage.sourceUrl != null) {
                     ExpandButton(
                         isExpanded = isExpanded,
                         modifier = Modifier.fillMaxHeight(),
@@ -204,6 +212,19 @@ private fun PassageCard(
                             text = passage.reference!!,
                             fontSize = detailsFontSize
                         )
+                    }
+
+                    // Dorar asks that every dhikr link back to its page on their site
+                    passage.sourceUrl?.let { url ->
+                        val uriHandler = LocalUriHandler.current
+                        TextButton(onClick = { uriHandler.openUri(url) }) {
+                            Text(
+                                text = stringResource(R.string.remembrance_source_dorar),
+                                style = MaterialTheme.appTypography.label.copy(
+                                    fontSize = detailsFontSize.sp
+                                )
+                            )
+                        }
                     }
                 }
             }

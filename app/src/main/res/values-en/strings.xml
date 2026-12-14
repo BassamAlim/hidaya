@@ -388,4 +388,5 @@
     <string name="rank_by_listening_desc">Ranked by time spent listening to recitations</string>
     <string name="rank_by_verse_guess_points_desc">Ranked by total Locate-the-verse points</string>
     <string name="rank_by_quiz_learned_desc">Ranked by quiz questions learned</string>
+    <string name="remembrance_source_dorar">Source: Dorar.net</string>
 </resources>

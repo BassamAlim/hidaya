@@ -50,9 +50,6 @@ class RemembrancesMenuDomain @Inject constructor(
         }
     }
 
-    suspend fun getRemembrancePassages(remembrancesId: Int) =
-        remembrancesRepository.getRemembrancePassages(remembrancesId)
-
     suspend fun getCategoryTitle(categoryId: Int, language: Language) =
         remembrancesRepository.getRemembranceCategoryName(categoryId, language)
 
