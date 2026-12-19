@@ -147,7 +147,9 @@ def make(x, done):
     t = TIME.sub("", t)
     counts = [COUNTS[m.group(1)] for m in COUNT_PAREN.finditer(t)]
     rep = 1
-    if counts and len(set(counts)) == 1 and len(counts) == t.count("أو:") + 1:
+    # one count per alternative, or a count closing the whole text (covers every phrase before it)
+    if counts and len(set(counts)) == 1 and (len(counts) == t.count("أو:") + 1
+                                             or re.search(COUNT_PAREN.pattern + r"$", t.rstrip(" ."))):
         rep = counts[0]
         t = COUNT_PAREN.sub("", t)
     return {"text": t.strip(" ."), "rep": rep, "times": times,
